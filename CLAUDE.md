@@ -1,0 +1,52 @@
+# CLAUDE.md — 대성 금형 MES
+
+Claude Code 가 이 저장소에서 작업할 때 가장 먼저 읽는 파일이다. 자세한 이어받기 기록은 [`docs/HANDOFF.md`](docs/HANDOFF.md).
+
+## 이 프로젝트
+- (주)대성엔지니어링(대구 성서공단, 자동차용 **프레스금형** 제조)의 MES. 처음부터 여러 금형회사가 쓸 수 있는 **멀티테넌트 SaaS** 구조.
+- 요구사항 전부: [`docs/PRD.md`](docs/PRD.md) — 화면 ID(S01…), 기능 ID(F0…F10), 데이터 구조(8장), 계산 규칙(10장), 완료 기준(11장), 마일스톤(15장).
+- 결정 기록: [`docs/DECISIONS.md`](docs/DECISIONS.md) — PRD에 없는 결정은 여기에 한 줄씩 추가.
+- 설치 안내(사람용): [`docs/SETUP.md`](docs/SETUP.md).
+
+## 제품 오너와 일하는 방법
+- 제품 오너(대표)는 **개발자가 아니다.** 한국어로, 쉬운 말로, 전문용어 없이 설명한다. 기술 용어가 꼭 필요하면 한 줄 풀이를 붙인다.
+- "차근차근" 진행을 원한다: 한 번에 한 단계, 끝나면 무엇이 됐는지와 사람이 직접 해야 할 일(계정 설정 등)을 짧게 알려 준다.
+- 비밀 키(Supabase Secret key 등)는 채팅에 붙여 넣게 하지 말고 Vercel/로컬 `.env.local` 에만 넣게 안내한다.
+- 운영 안정화(유료 요금제, 이중 백업, 장애 알림)는 "나중에" 하기로 했다. 먼저 꺼내지 말 것.
+
+## 절대 바꾸지 않는 규칙 (PRD 0장)
+1. 모든 업무 테이블에 `company_id` + Supabase **RLS 로 회사 간 격리**.
+2. **AI 검색은 읽기 전용** — AI 가 SQL 을 만들거나 데이터를 쓰지 않는다. 미리 정의한 조회 도구만(PRD 9장).
+3. **현장 작업자 화면은 3번 터치 안에 작업 시작.**
+4. 진척률·원가·가동률은 사람이 입력하지 않고 작업일보·발주·매출에서 **자동 계산**(PRD 10장).
+5. 화면 문구는 한국어, `apps/web/messages/ko.json` 에 모으고 `t()` 로 쓴다. 코드·DB 이름은 영어 snake_case.
+
+## 스택
+- Next.js **16.5** (App Router, `cacheComponents: true`) + TypeScript + Tailwind v4, pnpm workspace + Turborepo
+- Supabase (Auth 이메일, Postgres + RLS, Storage, Realtime), 배포 Vercel(서울 `icn1`), AI 는 Anthropic Claude API(tool use)
+- `apps/web/AGENTS.md`: 이 Next.js 버전은 예전과 다르다. 새 API 를 쓰기 전에 `node_modules/next/dist/docs/` 를 읽을 것.
+
+## 꼭 알아야 할 함정 (이미 겪고 해결함)
+- **Cache Components:** 로그인 정보를 읽는 페이지·레이아웃은 `export const instant = false`. Supabase 서버 클라이언트는 `cookies()` 다음 `await io()` 뒤에 만든다(`lib/supabase/server.ts`). 안 그러면 `Date.now()` 사전 렌더 오류. (D-002)
+- 미들웨어 파일 이름은 `proxy.ts` (Next 16).
+- 서버 액션으로 데이터를 바꾼 뒤 화면 갱신은 `refresh()` (`next/cache`).
+- **선택 상자가 있는 편집 표**는 `<form action>` 대신 `onSubmit` + `startTransition(() => action(fd))`. React 19 가 폼을 초기화해 선택 상자가 첫 값으로 돌아간다. (D-005)
+- 편집 표가 서버 새 값을 받으려면 props→state 동기화(서명 비교) 패턴 사용 (`components/settings/equipment-editor.tsx` 참고).
+- zod 로 숫자 칸을 받을 때 빈칸 `""` 을 `z.coerce.number()` 에 넣으면 0 이 된다. 빈칸 의미가 있으면 `z.union([z.literal(""), z.number()])`. (D-006)
+
+## 명령어
+```bash
+pnpm install
+pnpm turbo run test typecheck lint          # 전부 통과해야 커밋
+PGHOST=... PGPORT=... PGUSER=postgres bash supabase/tests/run-local.sh   # DB 권한 테스트
+bash scripts/local-stack/up.sh               # Docker 없이 로컬 Supabase(Auth+PostgREST+메일) + .env.local 자동 작성
+cd apps/web && pnpm build && pnpm start &    # 그다음
+python3 scripts/local-stack/e2e_m0.py        # 끝-끝 브라우저 테스트 (CHROME_PATH 지정 가능)
+bash scripts/local-stack/reset.sh            # 테스트 데이터 비우기
+```
+- 로컬 스택 주의: 예전 프로세스가 같은 포트(9999 등)를 잡고 있으면 이상한 오류가 난다. `pgrep -af auth` 로 확인 후 정리.
+- 새 마이그레이션은 `supabase/migrations/YYYYMMDDHHMMSS_이름.sql` 로 추가하고, `supabase/tests/` 에 RLS 테스트를 같이 쓴다.
+
+## 일하는 순서
+- 마일스톤 순서(PRD 15장): M0(완료) → **M1 수주·금형** → M2 공정·작업일보 → M3 설비·모니터링 → M4 조달·변경·원가 → M5 매출·리포트 → M6 AI 검색 → M7 마무리.
+- 각 마일스톤 끝: PRD 11장 완료 기준 체크 → 단위·RLS·E2E 테스트 → 스크린샷으로 화면 확인 → `README.md` 화면 표와 `lib/nav.ts` 의 `milestone` 표시 갱신.

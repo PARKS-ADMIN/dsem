@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans KR", system-ui, sans-serif;
+
+  /* 브랜드: 공장 현장에서도 잘 보이는 진한 남색 */
+  --color-brand-50: #eef3fb;
+  --color-brand-100: #d7e3f6;
+  --color-brand-500: #2f5fb3;
+  --color-brand-600: #244c93;
+  --color-brand-700: #1d3d77;
+  --color-brand-900: #142a52;
+
+  /* 신호등 (PRD 3장 5번 규칙) */
+  --color-ok: #1f9d55;
+  --color-warn: #d99a00;
+  --color-bad: #d64545;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}
+
+/* 숫자는 자릿수가 맞게 */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 키보드 포커스는 항상 보이게 */
+:focus-visible {
+  outline: 3px solid var(--color-brand-500);
+  outline-offset: 2px;
+}

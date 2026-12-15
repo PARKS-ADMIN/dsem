@@ -1,0 +1,56 @@
+# 대성 금형 MES
+
+프레스금형 회사를 위한 클라우드 생산관리 시스템. 요구사항은 [`docs/PRD.md`](docs/PRD.md), 이어받기 기록은 [`docs/HANDOFF.md`](docs/HANDOFF.md), 처음 설치는 [`docs/SETUP.md`](docs/SETUP.md), 개발 중 결정은 [`docs/DECISIONS.md`](docs/DECISIONS.md)를 본다.
+
+## 지금까지 만든 것 (M0 기반)
+
+| 화면 | 주소 | 상태 |
+|---|---|---|
+| S01 로그인 | `/login` | 완료 |
+| S02 회원가입 (새 회사 / 초대코드) | `/signup` | 완료 |
+| S03 이메일 인증 안내·재발송 | `/signup/verify` | 완료 |
+| S04 비밀번호 재설정 | `/reset-password` | 완료 |
+| S05 승인 대기 (10초마다 자동 확인) | `/pending` | 완료 |
+| S06 회사 설정 마법사 4단계 | `/onboarding` | 완료 |
+| 로그인 후 갈림길 | `/start` | 완료 |
+| S10 홈 (M0 판) | `/` | 완료 |
+| 설정: 회사·사용자·작업자 PIN·설비·템플릿 | `/settings/*` | 완료 |
+| 알림 | `/notifications` | 완료 |
+| 나머지 메뉴 | — | 메뉴에 M1~M6 표시, 단계별로 연다 |
+
+DB: 회사(테넌트)·사람·기준정보·감사로그 테이블과 RLS. 회사 간 격리·권한·PIN 잠금 테스트 포함.
+
+## 폴더
+
+```
+apps/web/            Next.js 웹앱 (화면 + 서버 액션)
+packages/core/       계산 규칙 (근무달력, 작업시간 …) + 단위 테스트
+supabase/migrations/ DB 스키마·RLS (Supabase SQL Editor 에 그대로 붙여 넣어도 된다)
+supabase/tests/      DB 권한 테스트 (로컬 Postgres)
+scripts/local-stack/ Docker 없이 로컬에 작은 Supabase 를 띄워 끝-끝 테스트
+docs/                PRD, 설치 안내, 결정 기록
+```
+
+## 명령어
+
+```bash
+pnpm install                 # 처음 한 번
+pnpm --filter @mes/web dev   # 개발 서버 (apps/web/.env.local 필요)
+pnpm test                    # 단위 테스트
+pnpm typecheck && pnpm lint  # 타입·린트
+```
+
+### DB 권한 테스트 (로컬 Postgres 16)
+```bash
+PGHOST=<소켓 폴더> PGPORT=<포트> PGUSER=postgres bash supabase/tests/run-local.sh
+# → "M0 RLS 테스트 통과"
+```
+
+### 끝-끝 테스트 (로컬 작은 Supabase + 실제 브라우저)
+```bash
+bash scripts/local-stack/up.sh          # Postgres + Auth + PostgREST + 메일 수신기, apps/web/.env.local 자동 작성
+cd apps/web && pnpm build && pnpm start &
+python3 scripts/local-stack/e2e_m0.py   # 가입 → 인증메일 → 회사 만들기 → 마법사 → 초대·승인 → 비밀번호 재설정
+bash scripts/local-stack/reset.sh       # 다시 돌리기 전 데이터 비우기
+```
+스크린샷은 `/tmp/mes-stack/shots/`에 남는다.
