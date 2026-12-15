@@ -1094,7 +1094,7 @@ SENTRY_DSN=
 ## 14. 폴더 구조 (모노레포)
 
 ```
-daesung-mes/
+dsem/
 ├─ apps/
 │  └─ web/                          # Next.js 웹앱
 │     ├─ app/

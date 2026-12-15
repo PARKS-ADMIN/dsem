@@ -1,4 +1,4 @@
-# 대성 금형 MES
+# DSEM — 대성엔지니어링 금형 MES
 
 프레스금형 회사를 위한 클라우드 생산관리 시스템. 요구사항은 [`docs/PRD.md`](docs/PRD.md), 이어받기 기록은 [`docs/HANDOFF.md`](docs/HANDOFF.md), 처음 설치는 [`docs/SETUP.md`](docs/SETUP.md), 개발 중 결정은 [`docs/DECISIONS.md`](docs/DECISIONS.md)를 본다.
 

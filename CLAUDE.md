@@ -1,4 +1,4 @@
-# CLAUDE.md — 대성 금형 MES
+# CLAUDE.md — DSEM (대성 금형 MES)
 
 Claude Code 가 이 저장소에서 작업할 때 가장 먼저 읽는 파일이다. 자세한 이어받기 기록은 [`docs/HANDOFF.md`](docs/HANDOFF.md).
 

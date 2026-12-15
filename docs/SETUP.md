@@ -10,8 +10,8 @@
 ## ① GitHub 저장소
 
 1. github.com 로그인 → 오른쪽 위 **+** → **New repository**
-2. 이름: `daesung-mes`, **Private(비공개)** 선택 → **Create repository**
-3. 코드 올리기는 Claude 에게 "저장소 이름은 ○○/daesung-mes" 라고 알려 주면 대신 올립니다.
+2. 이름: `dsem`, **Private(비공개)** 선택 → **Create repository**
+3. 코드 올리기는 Claude 에게 "저장소 이름은 ○○/dsem" 라고 알려 주면 대신 올립니다.
 
 ---
 
@@ -19,7 +19,7 @@
 
 ### 2-1. 프로젝트 만들기
 1. supabase.com 로그인 → **New project**
-2. Name: `daesung-mes`, Database Password: 아무거나 길게(따로 적어 두기)
+2. Name: `dsem`, Database Password: 아무거나 길게(따로 적어 두기)
 3. **Region: Northeast Asia (Seoul)** ← 꼭 서울
 4. **Create new project** → 2~3분 기다림
 
@@ -33,16 +33,16 @@
 
 ### 2-3. 로그인 설정
 **Authentication → URL Configuration**
-- **Site URL**: ③에서 받을 Vercel 주소 (예: `https://daesung-mes.vercel.app`). 아직 없으면 ③ 끝나고 다시 와서 넣기
+- **Site URL**: ③에서 받을 Vercel 주소 (예: `https://dsem.vercel.app`). 아직 없으면 ③ 끝나고 다시 와서 넣기
 - **Redirect URLs** 에 두 줄 추가
-  - `https://daesung-mes.vercel.app/**` (실제 Vercel 주소로)
+  - `https://dsem.vercel.app/**` (실제 Vercel 주소로)
   - `http://localhost:3000/**`
 
 **Authentication → Emails(또는 Email Templates)** — 메일을 폰에서 열어도 가입이 되도록 링크 두 개를 바꿉니다.
 
 *Confirm signup* 템플릿 내용을 아래로 교체:
 ```html
-<h2>대성 금형 MES 가입 확인</h2>
+<h2>DSEM 가입 확인</h2>
 <p>아래 버튼을 누르면 가입이 끝납니다.</p>
 <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/start">가입 확인하기</a></p>
 ```
@@ -69,14 +69,14 @@
 ## ③ Vercel (웹 주소 만들기)
 
 1. vercel.com → GitHub 계정으로 로그인 → **Add New → Project**
-2. `daesung-mes` 저장소 **Import**
+2. `dsem` 저장소 **Import**
 3. **Root Directory** → **Edit** → `apps/web` 선택 (중요)
 4. **Environment Variables** 에 네 개 입력
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
    - `SUPABASE_SECRET_KEY`
    - `NEXT_PUBLIC_SITE_URL` = 배포 주소 (처음엔 비워 두고, 배포 후 주소가 나오면 넣고 다시 배포)
-5. **Deploy** → 2~3분 뒤 주소가 나옵니다 (예: `https://daesung-mes.vercel.app`)
+5. **Deploy** → 2~3분 뒤 주소가 나옵니다 (예: `https://dsem.vercel.app`)
 6. 그 주소를 ②-3 의 **Site URL / Redirect URLs** 에 넣고, Vercel 의 `NEXT_PUBLIC_SITE_URL` 도 채운 뒤 **Redeploy**
 
 > 서버 위치는 저장소의 `apps/web/vercel.json` 에 서울(`icn1`)로 정해 두었습니다.

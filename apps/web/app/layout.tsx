@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "대성 금형 MES", template: "%s | 대성 금형 MES" },
+  title: { default: "DSEM", template: "%s | DSEM" },
   description: "금형 수주부터 작업일보·원가·경영 리포트까지 한 곳에서",
 };
 
