@@ -53,12 +53,16 @@
 
 아직 없는 것: 현장 단말 등록·PIN 로그인 화면(`/api/kiosk/*`, S40 — M2), 감사로그 화면(S62 — M4), 회사 기본 임률 외 공정별 임률 화면(S72 — M4).
 
-## 6. 바로 다음 할 일
-1. **GitHub 저장소**: 제품 오너가 비공개 저장소를 만드는 중이었음. 프로그램 이름을 **DSEM** 으로 정해 저장소 이름은 `dsem` (D-009)(README 등 없이 빈 저장소). 이 저장소에 이 코드를 올린다.
-2. **Supabase 프로젝트**(서울) → SQL Editor 에 마이그레이션 붙여 넣기 → Auth URL·메일 템플릿(token_hash) 설정 → 키 복사. `docs/SETUP.md` ②.
-3. **Vercel** 연결(Root Directory `apps/web`, 환경변수 4개). `docs/SETUP.md` ③.
-4. 실제 주소에서 첫 가입·마법사 (제품 오너가 직접).
-5. **M1 개발**: 거래처(S54), 수주(S20~S22), 금형 목록·상세(S30~S31: 개요·파트리스트·도면 탭), 공정 템플릿 화면(S33), 금형 복제. Storage 버킷 `documents`(3D 포함, 비공개, 서명 URL). PRD 11장 F1 일부·F4 등록 기준.
+## 6. 배포 상태 (2026-12-15 완료)
+- GitHub: `PARKS-ADMIN/dsem` (main). Claude GitHub App 설치됨, Vercel GitHub App 설치됨 → main 에 올리면 자동 배포.
+- Supabase: 조직 `dsem`, 프로젝트(서울), M0 마이그레이션 실행 완료. Auth Site URL `https://dsem.vercel.app`, Redirect `https://dsem.vercel.app/**`. 메일 템플릿은 SMTP 없이는 수정 불가라 기본 템플릿 사용 중(D-010).
+- Vercel: 팀 `dsem1`(Hobby), 프로젝트 `dsem`, Root `apps/web`, 주소 **https://dsem.vercel.app**. 환경변수 3개(URL·PUBLISHABLE·SECRET). `NEXT_PUBLIC_SITE_URL` 은 비움(`VERCEL_PROJECT_PRODUCTION_URL` 사용).
+- 제품 오너가 첫 가입·회사 "(주)대성엔지니어링" 생성·마법사 완료. 설비·작업자는 아직 0.
+
+## 6-1. 바로 다음 할 일
+- **M1 개발**: 거래처(S54), 수주(S20~S22), 금형 목록·상세(S30~S31: 개요·파트리스트·도면 탭), 공정 템플릿 화면(S33), 금형 복제. Storage 버킷 `documents`(3D 포함, 비공개, 서명 URL). PRD 11장 F1 일부·F4 등록 기준.
+- 새 마이그레이션은 제품 오너가 Supabase SQL Editor 에 붙여 넣어 실행해야 한다(GitHub 파일 링크 + Copy raw file 버튼 안내).
+- 나중: 메일 서비스(Resend 등) SMTP 연결 → 메일 템플릿을 token_hash 방식으로 교체.
 
 ## 7. 제품 오너에게 나중에 받아야 할 것 (PRD 16.2)
 - 실제 공정 목록과 공정별 표준시간(현재 예시 8시간), 설비 목록·시간당 임률
