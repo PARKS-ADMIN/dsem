@@ -18,6 +18,7 @@ interface Row {
   process_id: string;
   part_id: string;
   equipment_id: string;
+  assignee_worker_id: string;
   planned_start: string;
   planned_end: string;
   hours: number | "";
@@ -35,6 +36,7 @@ const toRow = (r: TaskRow): Row => ({
   process_id: r.process_id,
   part_id: r.part_id ?? "",
   equipment_id: r.equipment_id ?? "",
+  assignee_worker_id: r.assignee_worker_id ?? "",
   planned_start: r.planned_start ?? "",
   planned_end: r.planned_end ?? "",
   hours: r.planned_minutes === null ? "" : Math.round((r.planned_minutes / 60) * 10) / 10,
@@ -50,6 +52,7 @@ const toInput = (r: Row): TaskInput => ({
   process_id: r.process_id,
   part_id: r.part_id,
   equipment_id: r.equipment_id,
+  assignee_worker_id: r.assignee_worker_id,
   planned_start: r.planned_start,
   planned_end: r.planned_end,
   planned_minutes: r.hours === "" ? "" : Math.round(Number(r.hours) * 60),
@@ -66,6 +69,7 @@ export function TasksEditor(props: {
   tasks: TaskRow[];
   processes: ProcessOption[];
   equipment: EquipmentOption[];
+  workers: { id: string; name: string }[];
   parts: { id: string; label: string }[];
   templates: { id: string; name: string; die_type: string }[];
   defaultTemplateId: string;
@@ -75,7 +79,7 @@ export function TasksEditor(props: {
   today: string;
   bufferDays: number;
 }) {
-  const { moldId, tasks, processes, equipment, parts, templates, editable, calendar, due, today, bufferDays } = props;
+  const { moldId, tasks, processes, equipment, workers, parts, templates, editable, calendar, due, today, bufferDays } = props;
   const sig = JSON.stringify(tasks);
   const [base, setBase] = useState(sig);
   const [rows, setRows] = useState<Row[]>(() => tasks.map(toRow));
@@ -158,6 +162,7 @@ export function TasksEditor(props: {
                   process_id: "",
                   part_id: "",
                   equipment_id: "",
+                  assignee_worker_id: "",
                   planned_start: "",
                   planned_end: "",
                   hours: 8,
@@ -295,6 +300,7 @@ export function TasksEditor(props: {
                   <th className="min-w-44 px-1 py-2 font-semibold">{t("templates.process")}</th>
                   <th className="min-w-32 px-1 py-2 font-semibold">{t("molds.tasks.part")}</th>
                   <th className="min-w-36 px-1 py-2 font-semibold">{t("molds.tasks.equipment")}</th>
+                  <th className="min-w-28 px-1 py-2 font-semibold">{t("molds.tasks.assignee")}</th>
                   <th className="w-36 px-1 py-2 font-semibold">{t("molds.tasks.start")}</th>
                   <th className="w-36 px-1 py-2 font-semibold">{t("molds.tasks.end")}</th>
                   <th className="w-20 px-1 py-2 font-semibold">{t("molds.tasks.plannedH")}</th>
@@ -354,6 +360,22 @@ export function TasksEditor(props: {
                           {equipment.map((x) => (
                             <option key={x.id} value={x.id}>
                               {x.name}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                      <td className="px-1 py-1">
+                        <select
+                          aria-label={`${t("molds.tasks.assignee")} ${n}`}
+                          className={cell}
+                          value={r.assignee_worker_id}
+                          disabled={!editable || r.is_outsourced}
+                          onChange={(e) => update(i, { assignee_worker_id: e.target.value })}
+                        >
+                          <option value="">{t("molds.tasks.noAssignee")}</option>
+                          {workers.map((w) => (
+                            <option key={w.id} value={w.id}>
+                              {w.name}
                             </option>
                           ))}
                         </select>
@@ -432,7 +454,7 @@ export function TasksEditor(props: {
               </tbody>
               <tfoot className="border-t border-slate-200 bg-slate-50 text-sm">
                 <tr>
-                  <td colSpan={6} className="px-3 py-2 font-semibold">
+                  <td colSpan={7} className="px-3 py-2 font-semibold">
                     {t("molds.tasks.count", { n: live.length })}
                   </td>
                   <td className="px-2 py-2 font-semibold num">{Math.round(plannedH * 10) / 10}</td>

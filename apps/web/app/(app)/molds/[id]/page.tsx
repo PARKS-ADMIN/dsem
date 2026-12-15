@@ -15,7 +15,7 @@ import { cancelMold } from "@/lib/actions/molds";
 import { canEdit, requireMember } from "@/lib/auth";
 import { getDocuments, getMemberOptions, getMold, getMoldCounts, getParts } from "@/lib/data/molds";
 import { getOrderOptions } from "@/lib/data/orders";
-import { getEquipmentOptions, getTasks } from "@/lib/data/tasks";
+import { getEquipmentOptions, getTasks, getWorkerOptions } from "@/lib/data/tasks";
 import { getProcessOptions, getTemplatesFull } from "@/lib/data/templates";
 import { calendarOf } from "@/lib/calendar";
 import { refreshStaleMetrics } from "@/lib/metrics";
@@ -56,7 +56,7 @@ export default async function MoldDetailPage({ params, searchParams }: PageProps
   const today = kstToday();
   const open = !["done", "delivered", "cancelled"].includes(mold.status);
 
-  const [counts, members, parts, docs, orders, tasks, processes, equipment, templates] = await Promise.all([
+  const [counts, members, parts, docs, orders, tasks, processes, equipment, templates, workers] = await Promise.all([
     getMoldCounts(mold.id),
     edit ? getMemberOptions(ctx.company.id) : Promise.resolve([]),
     tab === "parts" || tab === "process" ? getParts(mold.id) : Promise.resolve([]),
@@ -66,6 +66,7 @@ export default async function MoldDetailPage({ params, searchParams }: PageProps
     tab === "process" ? getProcessOptions(ctx.company.id) : Promise.resolve([]),
     tab === "process" ? getEquipmentOptions(ctx.company.id) : Promise.resolve([]),
     tab === "process" && edit ? getTemplatesFull(ctx.company.id) : Promise.resolve([]),
+    tab === "process" ? getWorkerOptions(ctx.company.id) : Promise.resolve([]),
   ]);
   const cloneOrders = orders.some((o) => o.id === mold.order_id) || !mold.order
     ? orders
@@ -185,6 +186,7 @@ export default async function MoldDetailPage({ params, searchParams }: PageProps
             tasks={tasks}
             processes={processes}
             equipment={equipment}
+            workers={workers}
             parts={parts.map((p) => ({ id: p.id, label: [p.part_no, p.name].filter(Boolean).join(" ") }))}
             templates={templates.map((x) => ({ id: x.id, name: x.name, die_type: x.die_type }))}
             defaultTemplateId={(templates.find((x) => x.die_type === mold.die_type) ?? templates[0])?.id ?? ""}

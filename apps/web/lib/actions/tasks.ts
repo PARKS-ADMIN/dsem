@@ -16,6 +16,8 @@ const rowSchema = z.object({
   process_id: z.string().uuid(),
   part_id: z.string(),
   equipment_id: z.string(),
+  /** 없으면 기존 담당을 그대로 둔다 */
+  assignee_worker_id: z.string().optional(),
   planned_start: date,
   planned_end: date,
   planned_minutes: z.union([z.literal(""), z.number().int().min(0).max(1_000_000)]),

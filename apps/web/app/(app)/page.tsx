@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Alert, Card, CardTitle, PageHeader, buttonClass } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { t } from "@/lib/i18n";
@@ -12,6 +13,8 @@ export const instant = false;
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const ctx = await requireMember();
   const sp = await searchParams;
+  // 현장 작업자의 홈은 S40 현장 작업 화면 (PRD 7.1)
+  if (ctx.role === "worker" && !sp.denied) redirect("/shop");
   const supabase = await createClient();
   const cid = ctx.company.id;
   const isAdmin = ctx.role === "admin";
@@ -33,7 +36,12 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       {sp.denied && <div className="mb-4"><Alert tone="warn">{t("common.noPermission")}</Alert></div>}
 
       {ctx.role === "worker" ? (
-        <Alert tone="info">{t("home.workerHome")}</Alert>
+        <div className="space-y-3">
+          <Alert tone="info">{t("home.workerHome")}</Alert>
+          <Link href="/shop" className={buttonClass("primary", "lg")}>
+            {t("home.goShop")}
+          </Link>
+        </div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {isAdmin && (

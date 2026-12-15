@@ -51,7 +51,7 @@
 | 공통 | `components/ui.tsx`, `components/settings/*`, `lib/actions/settings.ts`, `lib/data/settings.ts`, `lib/nav.ts`, `lib/i18n.ts` |
 | 계산 | `packages/core/src/calendar.ts` (근무일, 작업시간 점심 제외) |
 
-아직 없는 것: 현장 단말 등록·PIN 로그인 화면(`/api/kiosk/*`, S40 — M2), 감사로그 화면(S62 — M4), 회사 기본 임률 외 공정별 임률 화면(S72 — M4).
+아직 없는 것: 감사로그 화면(S62 — M4), 회사 기본 임률 외 공정별 임률 화면(S72 — M4).
 
 ## 6. 배포 상태 (2026-12-15 완료)
 - GitHub: `PARKS-ADMIN/dsem` (main). Claude GitHub App 설치됨, Vercel GitHub App 설치됨 → main 에 올리면 자동 배포.
@@ -74,8 +74,16 @@
 - 테스트: core 40개, `m2_rls_test.sql`, `e2e_m2.py`.
 - 제품 오너 할 일: M2 SQL 파일 실행.
 
-## 6-3. 바로 다음 할 일 (M2 2부·3부)
-- 2부 현장 화면: 단말 등록(쿠키 토큰), 작업자 타일+PIN, 개인 폰 작업자(설정에서 계정 연결), 시작·일시정지·종료(S40~S41), 결과·불량유형·검사값·사진, 비가동(S42). 기록은 서버가 작업자 확인 후 서비스 키로. 기록 뒤 `recalcMolds`.
+## 6-2b. M2 2부(현장 화면) 완료 2026-12-18
+- DB: `supabase/migrations/20261218000001_m2_shop.sql` — `save_mold_tasks` 에 담당 작업자(키가 없으면 그대로), 버킷 `work-photos`. 여러 번 실행해도 안전.
+- 사용자 확인: `lib/shop/session.ts` — 단말 토큰 쿠키(DB 엔 해시) → 회사, PIN 성공 시 12시간 서명 쿠키 → 작업자. 단말이 로그인보다 우선. 개인 폰은 `workers.user_id` 로 연결된 로그인 사용자 (D-023).
+- 기록: `lib/actions/shop.ts` 서버 액션(`startWork`, `pauseWork`, `resumeWork`, `finishWork`, `prepareWorkPhoto`, `startDowntime`, `endDowntime`, `kioskLogin` …)이 서비스 키로 쓰고 모든 쿼리에 `company_id`. 끝에 `recalcMolds`. 조회 `lib/data/shop.ts`.
+- 화면: `app/shop/page.tsx`(S40), `app/shop/finish/[logId]/page.tsx`(S41), `components/shop/*`(타일·PIN, 진행 카드·타이머, 시작 확인, 다른 작업 찾기, 비가동 창, 종료 입력), 설정 `/settings/kiosk`, 작업자 표에 '연결 계정', 공정 표에 '담당' 칸. worker 역할 홈 `/` → `/shop`.
+- `proxy.ts` 공개 경로에 `/shop` 추가(단말은 로그인 없음 — 화면이 직접 확인). 로그아웃은 이 기기만(`scope: local`, D-026).
+- 테스트: `m2_shop_test.sql`, `e2e_m2_shop.py`(단말 등록 → 로그아웃 → 타일·PIN 잠금 → 3번 터치 시작 → 일시정지 → 다른 작업 시작 시 자동 종료 → 불량 종료+사진 → 비가동 → 개인 폰 → 단말 해제).
+- 제품 오너 할 일: 4번 SQL 실행, 공장 태블릿에서 관리자로 로그인 → 설정 › 현장 단말 → 등록.
+
+## 6-3. 바로 다음 할 일 (M2 3부)
 - 3부 사무 화면: 공정계획 간트·부하표(S32), 작업지시(S34)·인쇄, 작업일보 관리·이상 배지·인쇄(S43~S44), 오프라인 큐(F2-7), 금형 '작업실적' 탭.
 - 나중: 메일 서비스(Resend 등) SMTP 연결 → 메일 템플릿을 token_hash 방식으로 교체.
 

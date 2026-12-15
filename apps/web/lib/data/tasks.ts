@@ -55,6 +55,13 @@ export async function getEquipmentOptions(companyId: string): Promise<EquipmentO
   return (data ?? []) as EquipmentOption[];
 }
 
+/** 공정 담당자로 고를 작업자 (사용 중인 사람만) */
+export async function getWorkerOptions(companyId: string): Promise<{ id: string; name: string }[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("workers").select("id,name").eq("company_id", companyId).eq("active", true).order("sort").order("name");
+  return (data ?? []) as { id: string; name: string }[];
+}
+
 /** 금형 개요의 공정 진행 요약 칸 */
 export async function getTaskStrip(moldId: string): Promise<{ name: string; status: TaskStatus }[]> {
   const rows = await getTasks(moldId);

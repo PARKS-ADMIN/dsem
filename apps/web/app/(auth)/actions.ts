@@ -107,6 +107,7 @@ export async function updatePassword(_prev: ActionState, formData: FormData): Pr
 
 export async function signOut() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  // 이 기기만 로그아웃 (태블릿을 단말로 등록하고 로그아웃해도 관리자 PC 는 그대로, D-026)
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/login");
 }

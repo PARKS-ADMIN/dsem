@@ -3,7 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, isSupabaseConfigured } from "@/lib/env";
 
 /** 로그인 없이 열 수 있는 경로 */
-const PUBLIC_PATHS = ["/login", "/signup", "/reset-password", "/auth", "/setup-needed"];
+// /shop 은 현장 단말(로그인 없음)도 열어야 해서 화면 안에서 직접 확인한다
+const PUBLIC_PATHS = ["/login", "/signup", "/reset-password", "/auth", "/setup-needed", "/shop"];
 
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));

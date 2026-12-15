@@ -30,7 +30,7 @@ const OFFICE: Role[] = ["admin", "manager", "executive"];
 /** 왼쪽 메뉴 (PRD 7.0). 새 화면을 만들면 milestone 을 지운다. */
 export const NAV_ITEMS: NavItem[] = [
   { key: "home", href: "/", roles: ALL },
-  { key: "shop", href: "/shop", roles: ["worker", "admin", "manager"], milestone: "M2" },
+  { key: "shop", href: "/shop", roles: ["worker", "admin", "manager"] },
   { key: "orders", href: "/orders", roles: OFFICE },
   { key: "molds", href: "/molds", roles: ALL },
   { key: "schedule", href: "/schedule", roles: OFFICE, milestone: "M2" },
