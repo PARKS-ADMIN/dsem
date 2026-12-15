@@ -36,3 +36,50 @@ body {
   outline: 3px solid var(--color-brand-500);
   outline-offset: 2px;
 }
+
+/* 인쇄 화면 (S34 작업지시서, S44 작업일보): A4 세로 한 장씩 */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+.a4-page {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 16px auto;
+  padding: 14mm 12mm;
+  background: white;
+  color: #0f172a;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
+  break-after: page;
+}
+.print-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.print-table th,
+.print-table td {
+  border: 1px solid #1e293b;
+  padding: 4px 6px;
+  vertical-align: top;
+}
+.print-table thead th {
+  background: #f1f5f9;
+  font-weight: 700;
+}
+@media print {
+  .a4-page {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  .a4-page:last-child {
+    break-after: auto;
+  }
+  .print-table thead th {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

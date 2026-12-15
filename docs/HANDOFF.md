@@ -83,8 +83,17 @@
 - 테스트: `m2_shop_test.sql`, `e2e_m2_shop.py`(단말 등록 → 로그아웃 → 타일·PIN 잠금 → 3번 터치 시작 → 일시정지 → 다른 작업 시작 시 자동 종료 → 불량 종료+사진 → 비가동 → 개인 폰 → 단말 해제).
 - 제품 오너 할 일: 4번 SQL 실행, 공장 태블릿에서 관리자로 로그인 → 설정 › 현장 단말 → 등록.
 
-## 6-3. 바로 다음 할 일 (M2 3부)
-- 3부 사무 화면: 공정계획 간트·부하표(S32), 작업지시(S34)·인쇄, 작업일보 관리·이상 배지·인쇄(S43~S44), 오프라인 큐(F2-7), 금형 '작업실적' 탭.
+## 6-2c. M2 3부(사무 화면·오프라인) 완료 2026-12-19 — M2 끝
+- 새 SQL 없음 (기존 테이블만 씀).
+- 계산: `packages/core/src/worklogs.ts` — 이상 배지(종료 누락·12시간 초과·시간 겹침·시각 수정됨), 부하표(10.7), 막대 옮기기(`shiftBar`)·뒤 공정 밀기(`pushFollowing`). 테스트 포함 core 52개.
+- 화면: `/schedule`(S32, `components/schedule/schedule-board.tsx`), `/dispatch`(S34, `components/dispatch/dispatch-board.tsx`), `/work-logs`(S43, `components/worklogs/work-log-table.tsx`), 인쇄 `app/(print)/dispatch/print`, `app/(print)/work-logs/print`(메뉴 없는 A4 레이아웃, `globals.css` 의 `.a4-page`), 엑셀 `/work-logs/export`(CSV), 금형 작업실적 탭.
+- 서버 액션: `lib/actions/schedule.ts`(일정 저장·다시 역산·배정·어제 미완료), `lib/actions/worklogs.ts`(대리 입력·수정·승인·상세). 조회 `lib/data/schedule.ts`, `lib/data/worklogs.ts`, `lib/data/refs.ts`.
+- 오프라인(F2-7): `lib/shop/offline.ts` — 시작·일시정지·다시 시작·종료를 localStorage 대기열에 순서대로, 연결되면 자동 전송. 서버 액션이 누른 시각(`at`)과 시작 clientEventId 로 기록을 찾는다. 재전송해도 중복 없음. 연결이 없을 때 종료는 간단 종료 창(사진 없음).
+- 로컬 게이트웨이: 여러 파일 한 번에 서명(`createSignedUrls`) 흉내 추가.
+- 테스트: `e2e_m2_office.py`.
+
+## 6-3. 바로 다음 할 일 (M3 설비·모니터링)
+- PRD 15장 M3: 설비 현황(S50)·상세(S51), 설비 상태 자동 바꾸기(D-024), 가동률(10.5), 모니터링(S80)·TV 모드(S81, `/api/kiosk/monitor`), 설비 수신 API(`/api/v1/equipment/events`), 알림.
 - 나중: 메일 서비스(Resend 등) SMTP 연결 → 메일 템플릿을 token_hash 방식으로 교체.
 
 ## 7. 제품 오너에게 나중에 받아야 할 것 (PRD 16.2)

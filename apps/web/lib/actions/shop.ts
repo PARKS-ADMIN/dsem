@@ -117,12 +117,24 @@ export async function kioskSwitchWorker(): Promise<void> {
 
 /* ═════════════ 작업 시작·일시정지·종료 (S40~S41) ═════════════ */
 
-type LogRow = { id: string; mold_task_id: string; mold_id: string; started_at: string; ended_at: string | null };
+type LogRow = { id: string; mold_task_id: string; mold_id: string; started_at: string; ended_at: string | null; client_event_id?: string | null };
+
+/**
+ * 기록 시각. 기기에 임시 저장했다가 나중에 보낸 기록(F2-7)은 누른 시각(at)을 쓴다.
+ * 48시간보다 오래됐거나 미래면 지금 시각.
+ */
+function eventTime(at?: string | null): string {
+  const now = Date.now();
+  const v = at ? Date.parse(at) : NaN;
+  if (Number.isFinite(v) && v <= now + 2 * 60_000 && v >= now - 48 * 3600_000) return new Date(Math.min(v, now)).toISOString();
+  return new Date(now).toISOString();
+}
+const atSchema = z.string().datetime({ offset: true }).optional();
 
 async function openLogOf(companyId: string, workerId: string): Promise<LogRow | null> {
   const { data } = await createAdminClient()
     .from("work_logs")
-    .select("id,mold_task_id,mold_id,started_at,ended_at")
+    .select("id,mold_task_id,mold_id,started_at,ended_at,client_event_id")
     .eq("company_id", companyId)
     .eq("worker_id", workerId)
     .is("ended_at", null)
@@ -203,6 +215,7 @@ const startSchema = z.object({
   equipmentId: z.string().uuid().nullable(),
   clientEventId: z.string().uuid(),
   closeOpen: z.boolean(),
+  at: atSchema,
 });
 
 /**
@@ -233,13 +246,14 @@ export async function startWork(input: z.infer<typeof startSchema>): Promise<Res
     if (!eq) return { error: t("common.inputCheck") };
   }
 
-  const now = new Date().toISOString();
+  const now = eventTime(parsed.data.at);
   const open = await openLogOf(company.id, actor.workerId);
   const touched = [task.mold_id as string];
   if (open) {
     if (open.mold_task_id === taskId) return { ok: true };
     if (!closeOpen) return { needClose: true };
-    const r = await closeLog(company, open, { endedAt: now, result: "partial" });
+    const closeAt = Date.parse(now) < Date.parse(open.started_at) ? open.started_at : now;
+    const r = await closeLog(company, open, { endedAt: closeAt, result: "partial" });
     if (r.error) return r;
     touched.push(open.mold_id);
   }
@@ -272,23 +286,34 @@ export async function startWork(input: z.infer<typeof startSchema>): Promise<Res
 
 const logIdSchema = z.string().uuid();
 
-export async function pauseWork(logId: string): Promise<Result> {
-  return togglePause(logId, true);
+/** 기록 찾기: 작업일보 id, 또는 (기기에 임시 저장된 시작이면) 시작 때 만든 clientEventId */
+export type LogRef = { logId?: string | null; startEventId?: string | null; at?: string };
+
+export async function pauseWork(ref: string | LogRef): Promise<Result> {
+  return togglePause(typeof ref === "string" ? { logId: ref } : ref, true);
 }
 
-export async function resumeWork(logId: string): Promise<Result> {
-  return togglePause(logId, false);
+export async function resumeWork(ref: string | LogRef): Promise<Result> {
+  return togglePause(typeof ref === "string" ? { logId: ref } : ref, false);
 }
 
-async function togglePause(logId: string, pause: boolean): Promise<Result> {
+function matches(log: LogRow, ref: LogRef) {
+  return (ref.logId && log.id === ref.logId) || (ref.startEventId && log.client_event_id === ref.startEventId);
+}
+
+async function togglePause(ref: LogRef, pause: boolean): Promise<Result> {
   const who = await getShopActor();
   if (!who) return { error: t("shop.sessionExpired") };
-  if (!logIdSchema.safeParse(logId).success) return { error: t("common.inputCheck") };
+  if ((ref.logId && !logIdSchema.safeParse(ref.logId).success) || (ref.startEventId && !logIdSchema.safeParse(ref.startEventId).success)) {
+    return { error: t("common.inputCheck") };
+  }
   const { actor, company } = who;
   const open = await openLogOf(company.id, actor.workerId);
-  if (!open || open.id !== logId) return { error: t("shop.noOpenLog") };
+  // 나중에 보낸 기록인데 그 작업이 이미 끝났으면 건너뛴다
+  if (!open || !matches(open, ref)) return ref.at ? { ok: true } : { error: t("shop.noOpenLog") };
+  const logId = open.id;
   const db = createAdminClient();
-  const now = new Date().toISOString();
+  const now = eventTime(ref.at);
   if (pause) {
     const { error } = await db.from("work_log_pauses").insert({ company_id: company.id, work_log_id: logId, paused_at: now });
     if (error && error.code !== "23505") return { error: friendlyError(error) };
@@ -307,7 +332,11 @@ async function togglePause(logId: string, pause: boolean): Promise<Result> {
 
 const finishSchema = z
   .object({
-    logId: z.string().uuid(),
+    logId: z.string().uuid().nullable(),
+    /** 기기에 임시 저장된 시작이면 그 clientEventId 로 찾는다 */
+    startEventId: z.string().uuid().nullable().optional(),
+    /** 나중에 보낸 종료면 누른 시각 */
+    at: atSchema,
     result: z.enum(["done", "partial", "defect"]),
     defectTypeId: z.string().uuid().nullable(),
     inspectionValues: z.array(z.number().finite()).max(20),
@@ -333,20 +362,18 @@ export async function finishWork(input: z.infer<typeof finishSchema>): Promise<R
   const { actor, company } = who;
   const db = createAdminClient();
 
-  const { data: log } = await db
-    .from("work_logs")
-    .select("id,mold_task_id,mold_id,started_at,ended_at")
-    .eq("company_id", company.id)
-    .eq("worker_id", actor.workerId)
-    .eq("id", v.logId)
-    .maybeSingle();
+  if (!v.logId && !v.startEventId) return { error: t("common.inputCheck") };
+  let q = db.from("work_logs").select("id,mold_task_id,mold_id,started_at,ended_at").eq("company_id", company.id).eq("worker_id", actor.workerId);
+  q = v.logId ? q.eq("id", v.logId) : q.eq("client_event_id", v.startEventId!);
+  const { data: log } = await q.maybeSingle();
   if (!log) return { error: t("shop.noOpenLog") };
-  if (log.ended_at) return { ok: true }; // 이미 저장됨 (두 번 누름)
+  if (log.ended_at) return { ok: true }; // 이미 저장됨 (두 번 누름·재전송)
 
   const now = Date.now();
   const edited = Boolean(v.editedStart || v.editedEnd);
   const startedAt = v.editedStart ?? log.started_at;
-  const endedAt = v.editedEnd ?? new Date(now).toISOString();
+  let endedAt = v.editedEnd ?? eventTime(v.at);
+  if (!edited && Date.parse(endedAt) < Date.parse(startedAt)) endedAt = startedAt;
   if (edited) {
     if (!v.editReason) return { error: t("shop.finish.reasonRequired") };
     if (Date.parse(endedAt) < Date.parse(startedAt)) return { error: t("shop.finish.endBeforeStart") };

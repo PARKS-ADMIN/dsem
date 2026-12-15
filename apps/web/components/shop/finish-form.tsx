@@ -1,6 +1,14 @@
 "use client";
 import { workMinutes } from "@mes/core";
-import { Camera, CheckCircle2, Clock, Plus, RotateCcw, X, XCircle } from "lucide-react";
+import {
+  Camera,
+  CheckCircle2,
+  Clock,
+  Plus,
+  RotateCcw,
+  X,
+  XCircle,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -9,6 +17,7 @@ import { finishWork, prepareWorkPhoto } from "@/lib/actions/shop";
 import type { OpenLog, Option } from "@/lib/data/shop";
 import { t } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/browser";
+import { isNetworkError, sendOrQueue } from "@/lib/shop/offline";
 import { hm } from "./shop-home";
 
 type Result = "done" | "partial" | "defect";
@@ -24,7 +33,12 @@ function fromLocalInput(v: string): string | null {
   return new Date(`${v}:00+09:00`).toISOString();
 }
 const hhmm = (iso: string) =>
-  new Date(iso).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" });
+  new Date(iso).toLocaleTimeString("ko-KR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Seoul",
+  });
 
 /** 사진을 긴 변 1600px JPEG 로 줄인다 (PRD 8.5). 실패하면 원본 */
 async function shrink(file: File): Promise<Blob> {
@@ -35,7 +49,9 @@ async function shrink(file: File): Promise<Blob> {
     canvas.width = Math.round(bmp.width * scale);
     canvas.height = Math.round(bmp.height * scale);
     canvas.getContext("2d")?.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", 0.85));
+    const blob = await new Promise<Blob | null>((res) =>
+      canvas.toBlob(res, "image/jpeg", 0.85),
+    );
     return blob ?? file;
   } catch {
     return file;
@@ -43,7 +59,15 @@ async function shrink(file: File): Promise<Blob> {
 }
 
 /** S41 작업 종료 입력 */
-export function FinishForm({ log, defectTypes, lunch }: { log: OpenLog; defectTypes: Option[]; lunch: { lunchStart: string; lunchEnd: string } }) {
+export function FinishForm({
+  log,
+  defectTypes,
+  lunch,
+}: {
+  log: OpenLog;
+  defectTypes: Option[];
+  lunch: { lunchStart: string; lunchEnd: string };
+}) {
   const router = useRouter();
   const [now, setNow] = useState(() => Date.now());
   const [result, setResult] = useState<Result | null>(null);
@@ -55,9 +79,12 @@ export function FinishForm({ log, defectTypes, lunch }: { log: OpenLog; defectTy
   const [uploading, setUploading] = useState(0);
   const [editing, setEditing] = useState(false);
   const [startText, setStartText] = useState(() => toLocalInput(log.startedAt));
-  const [endText, setEndText] = useState(() => toLocalInput(new Date().toISOString()));
+  const [endText, setEndText] = useState(() =>
+    toLocalInput(new Date().toISOString()),
+  );
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [offline, setOffline] = useState(false);
   const [pending, start] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -66,10 +93,21 @@ export function FinishForm({ log, defectTypes, lunch }: { log: OpenLog; defectTy
     return () => clearInterval(id);
   }, []);
 
-  const startIso = editing ? (fromLocalInput(startText) ?? log.startedAt) : log.startedAt;
-  const endIso = editing ? (fromLocalInput(endText) ?? new Date(now).toISOString()) : new Date(now).toISOString();
-  const openPause = log.pausedSince ? Math.max(0, (now - Date.parse(log.pausedSince)) / 60_000) : 0;
-  const minutes = workMinutes(startIso, endIso, lunch, log.pausedMinutes + openPause);
+  const startIso = editing
+    ? (fromLocalInput(startText) ?? log.startedAt)
+    : log.startedAt;
+  const endIso = editing
+    ? (fromLocalInput(endText) ?? new Date(now).toISOString())
+    : new Date(now).toISOString();
+  const openPause = log.pausedSince
+    ? Math.max(0, (now - Date.parse(log.pausedSince)) / 60_000)
+    : 0;
+  const minutes = workMinutes(
+    startIso,
+    endIso,
+    lunch,
+    log.pausedMinutes + openPause,
+  );
 
   function addValue() {
     const n = Number(valueText.replace(",", "."));
@@ -82,7 +120,8 @@ export function FinishForm({ log, defectTypes, lunch }: { log: OpenLog; defectTy
     if (!files) return;
     setError(null);
     const list = Array.from(files).slice(0, MAX_PHOTOS - photos.length);
-    if (files.length > list.length) setError(t("shop.finish.photoMax", { n: MAX_PHOTOS }));
+    if (files.length > list.length)
+      setError(t("shop.finish.photoMax", { n: MAX_PHOTOS }));
     for (const f of list) {
       setUploading((u) => u + 1);
       try {
@@ -91,9 +130,14 @@ export function FinishForm({ log, defectTypes, lunch }: { log: OpenLog; defectTy
         if (!prep.path || !prep.token) throw new Error(prep.error);
         const { error: upErr } = await createClient()
           .storage.from("work-photos")
-          .uploadToSignedUrl(prep.path, prep.token, blob, { contentType: "image/jpeg" });
+          .uploadToSignedUrl(prep.path, prep.token, blob, {
+            contentType: "image/jpeg",
+          });
         if (upErr) throw upErr;
-        setPhotos((p) => [...p, { path: prep.path!, url: URL.createObjectURL(blob) }]);
+        setPhotos((p) => [
+          ...p,
+          { path: prep.path!, url: URL.createObjectURL(blob) },
+        ]);
       } catch {
         setError(t("shop.finish.photoFailed"));
       } finally {
@@ -106,20 +150,42 @@ export function FinishForm({ log, defectTypes, lunch }: { log: OpenLog; defectTy
   function save() {
     setError(null);
     if (!result) return setError(t("shop.finish.pickResult"));
-    if (result === "defect" && !defect) return setError(t("shop.finish.pickDefect"));
-    if (editing && !reason.trim()) return setError(t("shop.finish.reasonRequired"));
+    if (result === "defect" && !defect)
+      return setError(t("shop.finish.pickDefect"));
+    if (editing && !reason.trim())
+      return setError(t("shop.finish.reasonRequired"));
     start(async () => {
-      const r = await finishWork({
-        logId: log.id,
-        result,
-        defectTypeId: result === "defect" ? defect : null,
-        inspectionValues: values,
-        note,
-        photoPaths: photos.map((p) => p.path),
-        editedStart: editing ? fromLocalInput(startText) : null,
-        editedEnd: editing ? fromLocalInput(endText) : null,
-        editReason: editing ? reason : "",
-      });
+      let r: { ok?: boolean; error?: string };
+      try {
+        r = await finishWork({
+          logId: log.id,
+          result,
+          defectTypeId: result === "defect" ? defect : null,
+          inspectionValues: values,
+          note,
+          photoPaths: photos.map((p) => p.path),
+          editedStart: editing ? fromLocalInput(startText) : null,
+          editedEnd: editing ? fromLocalInput(endText) : null,
+          editReason: editing ? reason : "",
+        });
+      } catch (e) {
+        if (!isNetworkError(e)) throw e;
+        // 연결이 끊김: 이 기기에 저장해 두고 연결되면 보낸다 (F2-7). 시각 수정은 사무실에서
+        await sendOrQueue({
+          kind: "finish",
+          payload: {
+            logId: log.id,
+            startEventId: null,
+            result,
+            defectTypeId: result === "defect" ? defect : null,
+            inspectionValues: values,
+            note,
+            photoPaths: photos.map((p) => p.path),
+          },
+        });
+        setOffline(true);
+        return;
+      }
       if (r.error) setError(r.error);
       else router.push("/shop?saved=1");
     });
@@ -127,7 +193,11 @@ export function FinishForm({ log, defectTypes, lunch }: { log: OpenLog; defectTy
 
   const results: { key: Result; icon: typeof CheckCircle2; tone: string }[] = [
     { key: "done", icon: CheckCircle2, tone: "border-ok bg-ok/10 text-ok" },
-    { key: "partial", icon: RotateCcw, tone: "border-brand-600 bg-brand-50 text-brand-700" },
+    {
+      key: "partial",
+      icon: RotateCcw,
+      tone: "border-brand-600 bg-brand-50 text-brand-700",
+    },
     { key: "defect", icon: XCircle, tone: "border-bad bg-red-50 text-bad" },
   ];
 
@@ -151,36 +221,67 @@ export function FinishForm({ log, defectTypes, lunch }: { log: OpenLog; defectTy
             {t("shop.finish.endAt")} <b className="num">{hhmm(endIso)}</b>
           </span>
           <span>
-            {t("shop.finish.workTime")} <b className="num text-2xl" data-testid="work-time">{hm(minutes)}</b>
+            {t("shop.finish.workTime")}{" "}
+            <b className="num text-2xl" data-testid="work-time">
+              {hm(minutes)}
+            </b>
           </span>
         </div>
-        <p className="mt-1 text-sm text-slate-500">{t("shop.finish.workTimeHelp")}</p>
+        <p className="mt-1 text-sm text-slate-500">
+          {t("shop.finish.workTimeHelp")}
+        </p>
         {!editing ? (
-          <button type="button" onClick={() => setEditing(true)} className="mt-3 inline-flex items-center gap-1 text-[15px] font-semibold text-brand-700">
-            <Clock className="h-4 w-4" aria-hidden /> {t("shop.finish.editTime")}
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="mt-3 inline-flex items-center gap-1 text-[15px] font-semibold text-brand-700"
+          >
+            <Clock className="h-4 w-4" aria-hidden />{" "}
+            {t("shop.finish.editTime")}
           </button>
         ) : (
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="mb-1 block text-sm font-semibold">{t("shop.finish.startAt")}</span>
-              <input type="datetime-local" value={startText} onChange={(e) => setStartText(e.target.value)} className="min-h-12 w-full rounded-xl border border-slate-300 px-3 text-lg" />
+              <span className="mb-1 block text-sm font-semibold">
+                {t("shop.finish.startAt")}
+              </span>
+              <input
+                type="datetime-local"
+                value={startText}
+                onChange={(e) => setStartText(e.target.value)}
+                className="min-h-12 w-full rounded-xl border border-slate-300 px-3 text-lg"
+              />
             </label>
             <label className="block">
-              <span className="mb-1 block text-sm font-semibold">{t("shop.finish.endAt")}</span>
-              <input type="datetime-local" value={endText} onChange={(e) => setEndText(e.target.value)} className="min-h-12 w-full rounded-xl border border-slate-300 px-3 text-lg" />
+              <span className="mb-1 block text-sm font-semibold">
+                {t("shop.finish.endAt")}
+              </span>
+              <input
+                type="datetime-local"
+                value={endText}
+                onChange={(e) => setEndText(e.target.value)}
+                className="min-h-12 w-full rounded-xl border border-slate-300 px-3 text-lg"
+              />
             </label>
             <label className="block sm:col-span-2">
               <span className="mb-1 block text-sm font-semibold">
-                {t("shop.finish.editReason")} <span className="text-bad">*</span>
+                {t("shop.finish.editReason")}{" "}
+                <span className="text-bad">*</span>
               </span>
-              <input value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-12 w-full rounded-xl border border-slate-300 px-3 text-lg" />
+              <input
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                className="min-h-12 w-full rounded-xl border border-slate-300 px-3 text-lg"
+              />
             </label>
           </div>
         )}
       </section>
 
       <fieldset>
-        <legend className="mb-2 text-xl font-bold">{t("shop.finish.result")}</legend>
+        <legend className="mb-2 text-xl font-bold">
+          {t("shop.finish.result")}
+        </legend>
         <div className="grid grid-cols-3 gap-3">
           {results.map(({ key, icon: Icon, tone }) => (
             <button
@@ -190,7 +291,9 @@ export function FinishForm({ log, defectTypes, lunch }: { log: OpenLog; defectTy
               onClick={() => setResult(key)}
               className={cx(
                 "flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl border-2 text-xl font-bold",
-                result === key ? tone : "border-slate-200 bg-white text-slate-700",
+                result === key
+                  ? tone
+                  : "border-slate-200 bg-white text-slate-700",
               )}
             >
               <Icon className="h-7 w-7" aria-hidden />
@@ -198,12 +301,16 @@ export function FinishForm({ log, defectTypes, lunch }: { log: OpenLog; defectTy
             </button>
           ))}
         </div>
-        <p className="mt-2 text-sm text-slate-500">{result ? t(`shop.finish.resultHelp.${result}`) : ""}</p>
+        <p className="mt-2 text-sm text-slate-500">
+          {result ? t(`shop.finish.resultHelp.${result}`) : ""}
+        </p>
       </fieldset>
 
       {result === "defect" && (
         <fieldset>
-          <legend className="mb-2 text-lg font-bold">{t("shop.finish.defectType")}</legend>
+          <legend className="mb-2 text-lg font-bold">
+            {t("shop.finish.defectType")}
+          </legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {defectTypes.map((d) => (
               <button
@@ -211,7 +318,12 @@ export function FinishForm({ log, defectTypes, lunch }: { log: OpenLog; defectTy
                 type="button"
                 aria-pressed={defect === d.id}
                 onClick={() => setDefect(d.id)}
-                className={cx("min-h-14 rounded-xl border-2 text-lg font-semibold", defect === d.id ? "border-bad bg-red-50 text-bad" : "border-slate-200 bg-white")}
+                className={cx(
+                  "min-h-14 rounded-xl border-2 text-lg font-semibold",
+                  defect === d.id
+                    ? "border-bad bg-red-50 text-bad"
+                    : "border-slate-200 bg-white",
+                )}
               >
                 {d.name}
               </button>
@@ -223,7 +335,10 @@ export function FinishForm({ log, defectTypes, lunch }: { log: OpenLog; defectTy
       <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
         <div>
           <span className="mb-1 block font-semibold">
-            {t("shop.finish.inspection")} <span className="text-sm font-normal text-slate-500">({t("common.optional")})</span>
+            {t("shop.finish.inspection")}{" "}
+            <span className="text-sm font-normal text-slate-500">
+              ({t("common.optional")})
+            </span>
           </span>
           <div className="flex gap-2">
             <input
@@ -246,9 +361,18 @@ export function FinishForm({ log, defectTypes, lunch }: { log: OpenLog; defectTy
           {values.length > 0 && (
             <ul className="mt-2 flex flex-wrap gap-2">
               {values.map((v, i) => (
-                <li key={i} className="flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-lg num">
+                <li
+                  key={i}
+                  className="flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-lg num"
+                >
                   {v}
-                  <button type="button" aria-label={t("common.delete")} onClick={() => setValues((xs) => xs.filter((_, j) => j !== i))}>
+                  <button
+                    type="button"
+                    aria-label={t("common.delete")}
+                    onClick={() =>
+                      setValues((xs) => xs.filter((_, j) => j !== i))
+                    }
+                  >
                     <X className="h-4 w-4" />
                   </button>
                 </li>
@@ -259,9 +383,17 @@ export function FinishForm({ log, defectTypes, lunch }: { log: OpenLog; defectTy
 
         <label className="block">
           <span className="mb-1 block font-semibold">
-            {t("shop.finish.memo")} <span className="text-sm font-normal text-slate-500">({t("shop.finish.memoHelp")})</span>
+            {t("shop.finish.memo")}{" "}
+            <span className="text-sm font-normal text-slate-500">
+              ({t("shop.finish.memoHelp")})
+            </span>
           </span>
-          <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} className="w-full rounded-xl border border-slate-300 p-3 text-lg" />
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={3}
+            className="w-full rounded-xl border border-slate-300 p-3 text-lg"
+          />
         </label>
 
         <div>
@@ -283,19 +415,30 @@ export function FinishForm({ log, defectTypes, lunch }: { log: OpenLog; defectTy
             disabled={photos.length >= MAX_PHOTOS || uploading > 0}
             onClick={() => fileRef.current?.click()}
           >
-            <Camera className="h-5 w-5" aria-hidden /> {t("shop.finish.photo")} ({photos.length}/{MAX_PHOTOS})
+            <Camera className="h-5 w-5" aria-hidden /> {t("shop.finish.photo")}{" "}
+            ({photos.length}/{MAX_PHOTOS})
           </Button>
-          {uploading > 0 && <span className="ml-3 text-slate-500">{t("shop.finish.uploading")}</span>}
+          {uploading > 0 && (
+            <span className="ml-3 text-slate-500">
+              {t("shop.finish.uploading")}
+            </span>
+          )}
           {photos.length > 0 && (
             <ul className="mt-3 flex flex-wrap gap-2" data-testid="photo-list">
               {photos.map((p) => (
                 <li key={p.path} className="relative">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.url} alt="" className="h-20 w-20 rounded-lg object-cover" />
+                  <img
+                    src={p.url}
+                    alt=""
+                    className="h-20 w-20 rounded-lg object-cover"
+                  />
                   <button
                     type="button"
                     aria-label={t("common.delete")}
-                    onClick={() => setPhotos((xs) => xs.filter((x) => x.path !== p.path))}
+                    onClick={() =>
+                      setPhotos((xs) => xs.filter((x) => x.path !== p.path))
+                    }
                     className="absolute -top-2 -right-2 rounded-full bg-white p-1 shadow"
                   >
                     <X className="h-4 w-4" />
@@ -308,12 +451,22 @@ export function FinishForm({ log, defectTypes, lunch }: { log: OpenLog; defectTy
       </section>
 
       {error && <Alert tone="bad">{error}</Alert>}
+      {offline && <Alert tone="warn">{t("shop.offline.savedOffline")}</Alert>}
 
       <div className="grid grid-cols-2 gap-3">
-        <Link href="/shop" className={cx(buttonClass("secondary", "lg"), "min-h-16 text-xl")}>
+        <Link
+          href="/shop"
+          className={cx(buttonClass("secondary", "lg"), "min-h-16 text-xl")}
+        >
           {t("common.cancel")}
         </Link>
-        <Button type="button" size="lg" onClick={save} disabled={pending || uploading > 0} className="min-h-16 text-xl">
+        <Button
+          type="button"
+          size="lg"
+          onClick={save}
+          disabled={pending || uploading > 0}
+          className="min-h-16 text-xl"
+        >
           {pending ? t("common.saving") : t("common.save")}
         </Button>
       </div>

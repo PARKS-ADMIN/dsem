@@ -20,6 +20,9 @@ import { getProcessOptions, getTemplatesFull } from "@/lib/data/templates";
 import { calendarOf } from "@/lib/calendar";
 import { refreshStaleMetrics } from "@/lib/metrics";
 import { TasksEditor } from "@/components/molds/tasks-editor";
+import { WorkLogTable } from "@/components/worklogs/work-log-table";
+import { getLogRefs } from "@/lib/data/refs";
+import { getWorkLogs } from "@/lib/data/worklogs";
 import { MAX_UPLOAD_BYTES } from "@/lib/env";
 import { kstToday, shortDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
@@ -33,7 +36,7 @@ const TABS: { key: Tab; milestone?: string; office?: boolean }[] = [
   { key: "overview" },
   { key: "parts" },
   { key: "process" },
-  { key: "work", milestone: "M2" },
+  { key: "work" },
   { key: "procurement", milestone: "M4", office: true },
   { key: "changes", milestone: "M4" },
   { key: "cost", milestone: "M4", office: true },
@@ -56,7 +59,7 @@ export default async function MoldDetailPage({ params, searchParams }: PageProps
   const today = kstToday();
   const open = !["done", "delivered", "cancelled"].includes(mold.status);
 
-  const [counts, members, parts, docs, orders, tasks, processes, equipment, templates, workers] = await Promise.all([
+  const [counts, members, parts, docs, orders, tasks, processes, equipment, templates, workers, logs, logRefs] = await Promise.all([
     getMoldCounts(mold.id),
     edit ? getMemberOptions(ctx.company.id) : Promise.resolve([]),
     tab === "parts" || tab === "process" ? getParts(mold.id) : Promise.resolve([]),
@@ -67,6 +70,8 @@ export default async function MoldDetailPage({ params, searchParams }: PageProps
     tab === "process" ? getEquipmentOptions(ctx.company.id) : Promise.resolve([]),
     tab === "process" && edit ? getTemplatesFull(ctx.company.id) : Promise.resolve([]),
     tab === "process" ? getWorkerOptions(ctx.company.id) : Promise.resolve([]),
+    tab === "work" ? getWorkLogs(ctx.company.id, { moldId: mold.id }, ctx.company.work_end.slice(0, 5)) : Promise.resolve([]),
+    tab === "work" ? getLogRefs(ctx.company.id) : Promise.resolve(null),
   ]);
   const cloneOrders = orders.some((o) => o.id === mold.order_id) || !mold.order
     ? orders
@@ -198,6 +203,18 @@ export default async function MoldDetailPage({ params, searchParams }: PageProps
           />
         )}
         {tab === "parts" && <PartsEditor moldId={mold.id} parts={parts} editable={edit} />}
+        {tab === "work" && logRefs && (
+          <WorkLogTable
+            rows={logs}
+            date={null}
+            groupBy="worker"
+            editable={edit}
+            workers={logRefs.workers}
+            equipment={logRefs.equipment}
+            defectTypes={logRefs.defectTypes}
+            entry={null}
+          />
+        )}
         {tab === "docs" && <DocumentsPanel moldId={mold.id} docs={docs} editable={edit} maxBytes={MAX_UPLOAD_BYTES} />}
       </Card>
 

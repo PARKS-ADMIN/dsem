@@ -47,6 +47,17 @@ async function storage(req, res, url) {
     const st = statSync(fileOf(m[1]));
     return send(res, 200, { name: m[1], size: st.size, content_type: readFileSync(fileOf(m[1]) + ".mime", "utf8") });
   }
+  // 여러 파일 한 번에 서명 (createSignedUrls): POST /object/sign/{bucket}  body {expiresIn, paths}
+  if (req.method === "POST" && (m = p.match(/^\/object\/sign\/([^/]+)$/))) {
+    const body = JSON.parse((await readBody(req)).toString() || "{}");
+    return send(res, 200, (body.paths ?? []).map((path) => {
+      const key = `${m[1]}/${path}`;
+      if (!existsSync(fileOf(key))) return { path, error: "Object not found", signedURL: null };
+      const token = randomUUID();
+      tokens.set(token, { kind: "download", key });
+      return { path, error: null, signedURL: `/object/sign/${key}?token=${token}` };
+    }));
+  }
   if (req.method === "POST" && (m = p.match(/^\/object\/sign\/(.+)$/))) {
     if (!existsSync(fileOf(m[1]))) return send(res, 404, { statusCode: "404", error: "not_found", message: "Object not found" });
     const token = randomUUID();

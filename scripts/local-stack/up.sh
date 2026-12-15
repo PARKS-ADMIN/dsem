@@ -32,7 +32,11 @@ pgdo "$PGBIN/pg_ctl -D $STACK/pg/data -o '-p $PGPORT -k $STACK/pg' -l $STACK/pg/
   pgdo "$PGBIN/pg_ctl -D $STACK/pg/data -o '-p $PGPORT -k $STACK/pg' -l $STACK/pg/pg.log start >/dev/null"
 sleep 2
 PSQL="psql -h $STACK/pg -p $PGPORT -U postgres -v ON_ERROR_STOP=1 -q"
-$PSQL -c "drop database if exists mes_local" -c "create database mes_local"
+# 예전 Auth·PostgREST 가 DB 를 잡고 있으면 못 지우므로 먼저 끈다
+pkill -f "$STACK/bin/auth" 2>/dev/null || true
+pkill -f "$STACK/bin/postgrest" 2>/dev/null || true
+sleep 1
+$PSQL -c "drop database if exists mes_local with (force)" -c "create database mes_local"
 $PSQL -d mes_local <<SQL
 do \$\$ begin
   if not exists (select 1 from pg_roles where rolname='anon') then create role anon nologin; end if;
