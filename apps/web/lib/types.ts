@@ -39,6 +39,7 @@ export interface Company {
   lunch_end: string;
   work_days: number[];
   target_cost_ratio: number;
+  due_buffer_days: number;
   onboarding_done: boolean;
 }
 
@@ -135,3 +136,7 @@ export interface Partner {
   memo: string | null;
   active: boolean;
 }
+
+export type TaskStatus = "waiting" | "in_progress" | "paused" | "done" | "cancelled";
+export const TASK_STATUSES: TaskStatus[] = ["waiting", "in_progress", "paused", "done", "cancelled"];
+export type WorkResult = "done" | "partial" | "defect";

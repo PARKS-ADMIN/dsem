@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireMember } from "@/lib/auth";
 import { friendlyError } from "@/lib/format";
 import { t } from "@/lib/i18n";
+import { recalcMolds } from "@/lib/metrics";
 import { createClient } from "@/lib/supabase/server";
 import { DIE_TYPES, ORDER_STATUSES, type ActionState, type DieType, type OrderStatus } from "@/lib/types";
 
@@ -55,6 +56,9 @@ export async function saveOrder(_prev: ActionState, formData: FormData): Promise
     p_molds: molds.map((m) => ({ ...m, id: m.id || null })),
   });
   if (error) return { error: friendlyError(error) };
+  // 납기가 바뀌었을 수 있으니 이 수주의 금형 신호등을 다시 계산
+  const { data: ms } = await supabase.from("molds").select("id").eq("order_id", data as string).eq("company_id", ctx.company.id);
+  await recalcMolds(ctx.company.id, (ms ?? []).map((m) => m.id as string));
   redirect(`/orders/${data as string}?saved=1`);
 }
 

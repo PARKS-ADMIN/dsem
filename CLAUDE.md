@@ -32,6 +32,7 @@ Claude Code 가 이 저장소에서 작업할 때 가장 먼저 읽는 파일이
 - 서버 액션으로 데이터를 바꾼 뒤 화면 갱신은 `refresh()` (`next/cache`).
 - **선택 상자가 있는 편집 표**는 `<form action>` 대신 `onSubmit` + `startTransition(() => action(fd))`. React 19 가 폼을 초기화해 선택 상자가 첫 값으로 돌아간다. (D-005)
 - Cache Components 는 이전 화면을 숨겨서 남겨 둔다. 화면 이동 직후 같은 `id` 가 두 개일 수 있으니 테스트에서는 `:visible` 로 고른다.
+- 진척률·신호등 같은 계산 캐시는 `lib/metrics.ts` 의 `recalcMolds()` 로만 쓴다. 공정·작업일보를 바꾸는 서버 액션 끝에서 꼭 호출. (D-018)
 - 편집 표가 서버 새 값을 받으려면 props→state 동기화(서명 비교) 패턴 사용 (`components/settings/equipment-editor.tsx` 참고).
 - zod 로 숫자 칸을 받을 때 빈칸 `""` 을 `z.coerce.number()` 에 넣으면 0 이 된다. 빈칸 의미가 있으면 `z.union([z.literal(""), z.number()])`. (D-006)
 
@@ -44,6 +45,7 @@ bash scripts/local-stack/up.sh               # Docker 없이 로컬 Supabase(Aut
 cd apps/web && pnpm build && pnpm start &    # 그다음
 python3 scripts/local-stack/e2e_m0.py        # 끝-끝 브라우저 테스트 (CHROME_PATH 지정 가능, pip install playwright aiosmtpd)
 python3 scripts/local-stack/e2e_m1.py        # M1 (e2e_m0 다음에)
+python3 scripts/local-stack/e2e_m2.py        # M2 (e2e_m1 다음에)
 bash scripts/local-stack/reset.sh            # 테스트 데이터 비우기
 ```
 - 로컬 스택 주의: 예전 프로세스가 같은 포트(9999 등)를 잡고 있으면 이상한 오류가 난다. `pgrep -af auth` 로 확인 후 정리.

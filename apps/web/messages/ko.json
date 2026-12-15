@@ -310,6 +310,13 @@
       "press_tryout": "T/O 프레스",
       "drill": "드릴",
       "other": "기타"
+    },
+    "taskStatus": {
+      "waiting": "대기",
+      "in_progress": "진행",
+      "paused": "일시정지",
+      "done": "완료",
+      "cancelled": "취소"
     }
   },
   "partners": {
@@ -461,7 +468,7 @@
     "cancel": "취소 처리",
     "cancelled": "이 금형은 취소되었습니다.",
     "audit": "변경 기록",
-    "progressNote": "진척률·예상완료일·신호등은 M2(작업일보) 단계부터 자동 계산됩니다.",
+    "progressNote": "진척률·예상완료일·신호등은 공정과 작업일보로 자동 계산됩니다.",
     "parts": {
       "partNo": "부품번호",
       "name": "부품명",
@@ -504,7 +511,42 @@
     "clonedDone": "{no}을(를) 복제해 새 금형을 만들었습니다. 내용을 확인하고 고치세요.",
     "clonedFrom": "{no}에서 복제한 금형입니다.",
     "cancelConfirm": "{no} 금형을 취소 처리할까요? 지우지 않고 상태만 취소로 바뀝니다.",
-    "saved": "금형 정보를 저장했습니다."
+    "saved": "금형 정보를 저장했습니다.",
+    "tasks": {
+      "fromTemplate": "템플릿으로 공정 만들기",
+      "templateHelp": "템플릿의 공정 순서·표준시간으로 납기에서 거꾸로 날짜를 잡습니다. 설비는 그 기간에 일이 가장 적은 같은 종류 설비로 고릅니다.",
+      "mode": "이미 있는 공정은",
+      "modeReplace": "새 공정으로 바꾸기",
+      "modeAppend": "뒤에 붙이기",
+      "preview": "미리보기",
+      "previewOk": "납기 역산으로 배치했습니다. 마지막 공정 종료 {date}",
+      "forwardWarn": "역산 시작일이 이미 지났습니다. 오늘부터 배치하면 예상 완료 {date} 입니다.",
+      "apply": "적용",
+      "add": "공정 추가",
+      "reschedule": "일정 다시 계산",
+      "rescheduled": "안 끝난 공정의 날짜를 납기에서 다시 계산했습니다. [저장]을 눌러야 반영됩니다.",
+      "needDue": "금형 납기가 없습니다. 개요 탭에서 납기를 먼저 넣으세요.",
+      "emptyTemplate": "이 템플릿에는 공정이 없습니다. 설정 → 공정 템플릿에서 단계를 넣으세요.",
+      "empty": "아직 공정이 없습니다. [템플릿으로 공정 만들기]를 누르면 한 번에 만들어집니다.",
+      "part": "부품",
+      "wholeMold": "(금형 전체)",
+      "equipment": "설비",
+      "outsourcedNoEquip": "(외주)",
+      "start": "계획 시작",
+      "end": "계획 종료",
+      "plannedH": "계획(h)",
+      "actualH": "실적(h)",
+      "status": "상태",
+      "count": "공정 {n}개",
+      "saved": "공정을 저장했습니다 ({n}개). 진척률·신호등을 다시 계산했습니다.",
+      "deleteNote": "작업 실적이 있는 공정은 지워도 취소로 남습니다.",
+      "gantt": "일정",
+      "late": "계획보다 늦음",
+      "actual": "실적",
+      "today": "오늘",
+      "summary": "공정 진행",
+      "outsourced": "외주"
+    }
   },
   "templates": {
     "title": "공정 템플릿",

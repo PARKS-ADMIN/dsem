@@ -15,6 +15,11 @@ import { cancelMold } from "@/lib/actions/molds";
 import { canEdit, requireMember } from "@/lib/auth";
 import { getDocuments, getMemberOptions, getMold, getMoldCounts, getParts } from "@/lib/data/molds";
 import { getOrderOptions } from "@/lib/data/orders";
+import { getEquipmentOptions, getTasks } from "@/lib/data/tasks";
+import { getProcessOptions, getTemplatesFull } from "@/lib/data/templates";
+import { calendarOf } from "@/lib/calendar";
+import { refreshStaleMetrics } from "@/lib/metrics";
+import { TasksEditor } from "@/components/molds/tasks-editor";
 import { MAX_UPLOAD_BYTES } from "@/lib/env";
 import { kstToday, shortDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
@@ -27,7 +32,7 @@ type Tab = "overview" | "parts" | "process" | "work" | "procurement" | "changes"
 const TABS: { key: Tab; milestone?: string; office?: boolean }[] = [
   { key: "overview" },
   { key: "parts" },
-  { key: "process", milestone: "M2" },
+  { key: "process" },
   { key: "work", milestone: "M2" },
   { key: "procurement", milestone: "M4", office: true },
   { key: "changes", milestone: "M4" },
@@ -40,6 +45,7 @@ export default async function MoldDetailPage({ params, searchParams }: PageProps
   const ctx = await requireMember();
   const { id } = await params;
   const sp = await searchParams;
+  await refreshStaleMetrics(ctx.company.id);
   const mold = await getMold(ctx.company.id, id, ctx.role);
   if (!mold) notFound();
   const office = ctx.role !== "worker";
@@ -50,12 +56,16 @@ export default async function MoldDetailPage({ params, searchParams }: PageProps
   const today = kstToday();
   const open = !["done", "delivered", "cancelled"].includes(mold.status);
 
-  const [counts, members, parts, docs, orders] = await Promise.all([
+  const [counts, members, parts, docs, orders, tasks, processes, equipment, templates] = await Promise.all([
     getMoldCounts(mold.id),
     edit ? getMemberOptions(ctx.company.id) : Promise.resolve([]),
-    tab === "parts" ? getParts(mold.id) : Promise.resolve([]),
+    tab === "parts" || tab === "process" ? getParts(mold.id) : Promise.resolve([]),
     tab === "docs" ? getDocuments(mold.id) : Promise.resolve([]),
     canEdit(ctx.role) ? getOrderOptions(ctx.company.id) : Promise.resolve([]),
+    tab === "process" || tab === "overview" ? getTasks(mold.id) : Promise.resolve([]),
+    tab === "process" ? getProcessOptions(ctx.company.id) : Promise.resolve([]),
+    tab === "process" ? getEquipmentOptions(ctx.company.id) : Promise.resolve([]),
+    tab === "process" && edit ? getTemplatesFull(ctx.company.id) : Promise.resolve([]),
   ]);
   const cloneOrders = orders.some((o) => o.id === mold.order_id) || !mold.order
     ? orders
@@ -165,8 +175,25 @@ export default async function MoldDetailPage({ params, searchParams }: PageProps
         {tab === "overview" && (
           <>
             {mold.clonedFromNo && <p className="mb-3 text-sm text-slate-500">{t("molds.clonedFrom", { no: mold.clonedFromNo })}</p>}
+            <TaskStrip moldId={mold.id} tasks={tasks.filter((x) => x.status !== "cancelled")} />
             <MoldOverviewForm mold={mold} editable={edit} showMoney={office} />
           </>
+        )}
+        {tab === "process" && (
+          <TasksEditor
+            moldId={mold.id}
+            tasks={tasks}
+            processes={processes}
+            equipment={equipment}
+            parts={parts.map((p) => ({ id: p.id, label: [p.part_no, p.name].filter(Boolean).join(" ") }))}
+            templates={templates.map((x) => ({ id: x.id, name: x.name, die_type: x.die_type }))}
+            defaultTemplateId={(templates.find((x) => x.die_type === mold.die_type) ?? templates[0])?.id ?? ""}
+            editable={edit}
+            calendar={calendarOf(ctx.company)}
+            due={mold.due_date}
+            today={today}
+            bufferDays={ctx.company.due_buffer_days ?? 2}
+          />
         )}
         {tab === "parts" && <PartsEditor moldId={mold.id} parts={parts} editable={edit} />}
         {tab === "docs" && <DocumentsPanel moldId={mold.id} docs={docs} editable={edit} maxBytes={MAX_UPLOAD_BYTES} />}
@@ -181,6 +208,28 @@ export default async function MoldDetailPage({ params, searchParams }: PageProps
         </form>
       )}
     </>
+  );
+}
+
+function TaskStrip({ moldId, tasks }: { moldId: string; tasks: { id: string; processName: string; status: string }[] }) {
+  if (tasks.length === 0) return null;
+  const tone: Record<string, string> = {
+    done: "bg-ok/15 text-ok border-ok/30",
+    in_progress: "bg-brand-50 text-brand-700 border-brand-200",
+    paused: "bg-warn/10 text-warn border-warn/30",
+    waiting: "bg-slate-50 text-slate-500 border-slate-200",
+  };
+  return (
+    <div className="mb-5">
+      <p className="mb-2 text-sm font-semibold text-slate-600">{t("molds.tasks.summary")}</p>
+      <Link href={`/molds/${moldId}?tab=process`} className="flex flex-wrap gap-1.5">
+        {tasks.map((x) => (
+          <span key={x.id} className={cx("rounded-md border px-2 py-1 text-xs font-medium", tone[x.status])} title={t(`enums.taskStatus.${x.status}`)}>
+            {x.processName}
+          </span>
+        ))}
+      </Link>
+    </div>
   );
 }
 

@@ -72,7 +72,7 @@ export async function requireMember(opts?: { roles?: Role[]; allowOnboarding?: b
   const supabase = await createClient();
   const { data: company } = await supabase
     .from("companies")
-    .select("id,name,biz_no,mold_no_prefix,work_start,work_end,lunch_start,lunch_end,work_days,target_cost_ratio,onboarding_done")
+    .select("id,name,biz_no,mold_no_prefix,work_start,work_end,lunch_start,lunch_end,work_days,target_cost_ratio,due_buffer_days,onboarding_done")
     .eq("id", m.company_id)
     .single();
   if (!company) redirect("/start");

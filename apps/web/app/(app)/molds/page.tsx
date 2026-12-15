@@ -9,6 +9,7 @@ import { canEdit, requireMember } from "@/lib/auth";
 import { listMolds } from "@/lib/data/molds";
 import { getPartners } from "@/lib/data/partners";
 import { readMoldFilters } from "@/lib/filters";
+import { refreshStaleMetrics } from "@/lib/metrics";
 import { kstToday, shortDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { MOLD_STATUSES } from "@/lib/types";
@@ -22,6 +23,7 @@ export default async function MoldsPage({ searchParams }: PageProps<"/molds">) {
   const sp = await searchParams;
   const f = readMoldFilters(sp);
   const today = kstToday();
+  await refreshStaleMetrics(ctx.company.id);
   const office = ctx.role !== "worker";
   const [molds, customers] = await Promise.all([
     listMolds(ctx.company.id, f, today),

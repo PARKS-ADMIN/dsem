@@ -9,6 +9,7 @@ import { Alert, Card, CardTitle, PageHeader, buttonClass } from "@/components/ui
 import { setOrderStatus } from "@/lib/actions/orders";
 import { canEdit, requireMember } from "@/lib/auth";
 import { getOrder } from "@/lib/data/orders";
+import { refreshStaleMetrics } from "@/lib/metrics";
 import { kstToday, shortDate, won } from "@/lib/format";
 import { t } from "@/lib/i18n";
 
@@ -20,6 +21,7 @@ export default async function OrderDetailPage({ params, searchParams }: PageProp
   const ctx = await requireMember({ roles: ["admin", "manager", "executive"] });
   const { id } = await params;
   const sp = await searchParams;
+  await refreshStaleMetrics(ctx.company.id);
   const order = await getOrder(ctx.company.id, id);
   if (!order) notFound();
   const today = kstToday();

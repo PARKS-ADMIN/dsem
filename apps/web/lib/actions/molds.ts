@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireMember } from "@/lib/auth";
 import { friendlyError } from "@/lib/format";
 import { t } from "@/lib/i18n";
+import { recalcMolds } from "@/lib/metrics";
 import { createClient } from "@/lib/supabase/server";
 import {
   DIE_TYPES,
@@ -77,6 +78,7 @@ export async function saveMoldInfo(_prev: ActionState, formData: FormData): Prom
     });
     if (fErr) return { error: friendlyError(fErr) };
   }
+  await recalcMolds(ctx.company.id, [v.id]);
   refresh();
   return { ok: true, message: t("common.saved") };
 }
@@ -100,6 +102,7 @@ export async function setMoldField(moldId: string, patch: { status?: MoldStatus;
   const { data, error } = await supabase.from("molds").update(values).eq("id", moldId).eq("company_id", ctx.company.id).select("id");
   if (error) return { error: friendlyError(error) };
   if (!data || data.length === 0) return { error: t("common.noPermission") };
+  if (values.status) await recalcMolds(ctx.company.id, [moldId]);
   refresh();
   return { ok: true, message: t("common.saved") };
 }
