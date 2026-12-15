@@ -59,9 +59,16 @@
 - Vercel: 팀 `dsem1`(Hobby), 프로젝트 `dsem`, Root `apps/web`, 주소 **https://dsem.vercel.app**. 환경변수 3개(URL·PUBLISHABLE·SECRET). `NEXT_PUBLIC_SITE_URL` 은 비움(`VERCEL_PROJECT_PRODUCTION_URL` 사용).
 - 제품 오너가 첫 가입·회사 "(주)대성엔지니어링" 생성·마법사 완료. 설비·작업자는 아직 0.
 
-## 6-1. 바로 다음 할 일
-- **M1 개발**: 거래처(S54), 수주(S20~S22), 금형 목록·상세(S30~S31: 개요·파트리스트·도면 탭), 공정 템플릿 화면(S33), 금형 복제. Storage 버킷 `documents`(3D 포함, 비공개, 서명 URL). PRD 11장 F1 일부·F4 등록 기준.
-- 새 마이그레이션은 제품 오너가 Supabase SQL Editor 에 붙여 넣어 실행해야 한다(GitHub 파일 링크 + Copy raw file 버튼 안내).
+## 6-1. M1(수주·금형) 완료 — 2026-12-15
+- DB: `supabase/migrations/20261216000001_m1_orders_molds.sql` — `orders`, `molds`, `mold_finance`(금액, 작업자 못 봄), `mold_parts`, `documents`(리비전), 감사 트리거, RPC(`save_order`, `add_mold`, `clone_mold`, `save_mold_parts`, `save_template`, `copy_template`, 모두 security invoker), 비공개 버킷 `documents`.
+- 화면: 거래처(S54), 수주 목록·등록·상세(S20~S22), 금형 목록 표/칸반(S30), 금형 상세 개요·파트리스트·도면(S31), 공정 템플릿(S33). 결정 D-011~D-017.
+- 계산: `packages/core/src/orders.ts` (부가세, 배분 차이, 엑셀 붙여넣기 해석, D-day).
+- 검증: core 단위 테스트 23개, `m1_rls_test.sql`(회사 간 격리·작업자 금액 숨김·임원 읽기 전용·교차 회사 FK 차단), `e2e_m1.py`(실제 크롬: 거래처 → 수주+금형 4개 → 엑셀 → 납기 변경 연동 → 칸반 끌어 놓기 → 개요 저장·담당자 → 파트 30줄 붙여넣기 → 도면 올리기·리비전·내려받기 → 복제 → 금형 추가·취소 → 템플릿 순서 바꾸기·복제 → 사무직원 권한 → 휴대폰 화면).
+- 로컬 스택 게이트웨이(`gateway.mjs`)가 파일 저장소 서명 주소를 흉내 낸다(올리기·정보·내려받기).
+- 제품 오너가 할 일: M1 SQL 파일을 Supabase SQL Editor 에서 실행.
+
+## 6-2. 바로 다음 할 일 (M2 공정·작업일보)
+- 금형별 공정 만들기(템플릿에서), 일정 계획(간트), 작업지시, 현장 단말·PIN 로그인(S40~), 작업일보 → 진척률·예상완료일·신호등 자동 계산. 금형 복제 때 공정도 복사(D-016).
 - 나중: 메일 서비스(Resend 등) SMTP 연결 → 메일 템플릿을 token_hash 방식으로 교체.
 
 ## 7. 제품 오너에게 나중에 받아야 할 것 (PRD 16.2)

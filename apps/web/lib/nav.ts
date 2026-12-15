@@ -31,8 +31,8 @@ const OFFICE: Role[] = ["admin", "manager", "executive"];
 export const NAV_ITEMS: NavItem[] = [
   { key: "home", href: "/", roles: ALL },
   { key: "shop", href: "/shop", roles: ["worker", "admin", "manager"], milestone: "M2" },
-  { key: "orders", href: "/orders", roles: OFFICE, milestone: "M1" },
-  { key: "molds", href: "/molds", roles: ALL, milestone: "M1" },
+  { key: "orders", href: "/orders", roles: OFFICE },
+  { key: "molds", href: "/molds", roles: ALL },
   { key: "schedule", href: "/schedule", roles: OFFICE, milestone: "M2" },
   { key: "dispatch", href: "/dispatch", roles: ["admin", "manager"], milestone: "M2" },
   { key: "workLogs", href: "/work-logs", roles: OFFICE, milestone: "M2" },

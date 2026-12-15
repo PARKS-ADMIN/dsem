@@ -24,3 +24,10 @@ export function getSiteUrl(fallbackOrigin?: string): string {
   if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
   return (fallbackOrigin ?? "http://localhost:3000").replace(/\/$/, "");
 }
+
+/**
+ * 파일 1개 최대 크기. Supabase 무료 요금제는 파일당 50MB 가 한계라 기본값 50.
+ * 요금제를 올리면 Vercel 환경변수 NEXT_PUBLIC_MAX_UPLOAD_MB=500 으로 늘린다 (PRD S31: 500MB)
+ */
+export const MAX_UPLOAD_MB = Number(process.env.NEXT_PUBLIC_MAX_UPLOAD_MB) > 0 ? Number(process.env.NEXT_PUBLIC_MAX_UPLOAD_MB) : 50;
+export const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;

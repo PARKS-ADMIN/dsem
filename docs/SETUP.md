@@ -30,6 +30,13 @@
 4. 왼쪽 **Table Editor** 에 `companies`, `memberships`, `equipment` 등이 보이면 끝
 
 > 나중에 새 단계(M1, M2 …)가 나오면 `supabase/migrations/` 에 새 파일이 생깁니다. 그 파일만 같은 방법으로 순서대로 실행합니다.
+>
+> | 순서 | 파일 | 내용 |
+> |---|---|---|
+> | 1 | `20261215000001_m0_base.sql` | 회사·사용자·설정 |
+> | 2 | `20261216000001_m1_orders_molds.sql` | 수주·금형·파트리스트·도면, 파일 저장소 `documents` |
+>
+> M1 파일을 실행한 뒤 왼쪽 **Storage** 메뉴에 `documents` 가 보이면 도면 올리기 준비가 끝난 것입니다.
 
 ### 2-3. 로그인 설정
 **Authentication → URL Configuration**

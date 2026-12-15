@@ -55,7 +55,8 @@ export async function getTemplates(companyId: string): Promise<TemplateView[]> {
     .select("id,name,created_at,process_template_steps(id,seq,std_minutes,is_outsourced,process:processes(name))")
     .eq("company_id", companyId)
     .eq("active", true)
-    .order("created_at");
+    .order("created_at")
+    .order("name");
   type StepRow = { id: string; seq: number; std_minutes: number; is_outsourced: boolean; process: { name: string } | null };
   return (data ?? []).map((tp) => ({
     id: tp.id as string,

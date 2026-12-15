@@ -31,6 +31,7 @@ Claude Code 가 이 저장소에서 작업할 때 가장 먼저 읽는 파일이
 - 미들웨어 파일 이름은 `proxy.ts` (Next 16).
 - 서버 액션으로 데이터를 바꾼 뒤 화면 갱신은 `refresh()` (`next/cache`).
 - **선택 상자가 있는 편집 표**는 `<form action>` 대신 `onSubmit` + `startTransition(() => action(fd))`. React 19 가 폼을 초기화해 선택 상자가 첫 값으로 돌아간다. (D-005)
+- Cache Components 는 이전 화면을 숨겨서 남겨 둔다. 화면 이동 직후 같은 `id` 가 두 개일 수 있으니 테스트에서는 `:visible` 로 고른다.
 - 편집 표가 서버 새 값을 받으려면 props→state 동기화(서명 비교) 패턴 사용 (`components/settings/equipment-editor.tsx` 참고).
 - zod 로 숫자 칸을 받을 때 빈칸 `""` 을 `z.coerce.number()` 에 넣으면 0 이 된다. 빈칸 의미가 있으면 `z.union([z.literal(""), z.number()])`. (D-006)
 
@@ -41,12 +42,13 @@ pnpm turbo run test typecheck lint          # 전부 통과해야 커밋
 PGHOST=... PGPORT=... PGUSER=postgres bash supabase/tests/run-local.sh   # DB 권한 테스트
 bash scripts/local-stack/up.sh               # Docker 없이 로컬 Supabase(Auth+PostgREST+메일) + .env.local 자동 작성
 cd apps/web && pnpm build && pnpm start &    # 그다음
-python3 scripts/local-stack/e2e_m0.py        # 끝-끝 브라우저 테스트 (CHROME_PATH 지정 가능)
+python3 scripts/local-stack/e2e_m0.py        # 끝-끝 브라우저 테스트 (CHROME_PATH 지정 가능, pip install playwright aiosmtpd)
+python3 scripts/local-stack/e2e_m1.py        # M1 (e2e_m0 다음에)
 bash scripts/local-stack/reset.sh            # 테스트 데이터 비우기
 ```
 - 로컬 스택 주의: 예전 프로세스가 같은 포트(9999 등)를 잡고 있으면 이상한 오류가 난다. `pgrep -af auth` 로 확인 후 정리.
 - 새 마이그레이션은 `supabase/migrations/YYYYMMDDHHMMSS_이름.sql` 로 추가하고, `supabase/tests/` 에 RLS 테스트를 같이 쓴다.
 
 ## 일하는 순서
-- 마일스톤 순서(PRD 15장): M0(완료) → **M1 수주·금형** → M2 공정·작업일보 → M3 설비·모니터링 → M4 조달·변경·원가 → M5 매출·리포트 → M6 AI 검색 → M7 마무리.
+- 마일스톤 순서(PRD 15장): M0(완료) → M1 수주·금형(완료) → **M2 공정·작업일보** → M3 설비·모니터링 → M4 조달·변경·원가 → M5 매출·리포트 → M6 AI 검색 → M7 마무리.
 - 각 마일스톤 끝: PRD 11장 완료 기준 체크 → 단위·RLS·E2E 테스트 → 스크린샷으로 화면 확인 → `README.md` 화면 표와 `lib/nav.ts` 의 `milestone` 표시 갱신.

@@ -85,3 +85,53 @@ export interface ActionState {
   /** 성공 후 화면에 보여줄 값 (예: 초대코드) */
   value?: string;
 }
+
+/* ───────── M1 수주·금형 ───────── */
+export type OrderStatus = "in_progress" | "delivered" | "cancelled";
+export type MoldStatus =
+  | "waiting"
+  | "design"
+  | "machining"
+  | "heat_treat"
+  | "assembly"
+  | "tryout"
+  | "rework"
+  | "done"
+  | "delivered"
+  | "cancelled";
+export type DieType = "draw" | "trim_pierce" | "flange_bend" | "restrike" | "progressive" | "transfer" | "other";
+export type PartSource = "make" | "buy" | "outsource";
+export type PartStatus = "waiting" | "ordered" | "received" | "in_progress" | "done";
+export type Signal = "green" | "yellow" | "red";
+
+/** 화면 이름은 messages/ko.json 의 enums.* 에 있다 */
+export const ORDER_STATUSES: OrderStatus[] = ["in_progress", "delivered", "cancelled"];
+/** 칸반 열 순서 (PRD S30). 취소는 칸반에 안 보인다 */
+export const MOLD_STATUSES: MoldStatus[] = [
+  "waiting",
+  "design",
+  "machining",
+  "heat_treat",
+  "assembly",
+  "tryout",
+  "rework",
+  "done",
+  "delivered",
+];
+export const DIE_TYPES: DieType[] = ["draw", "trim_pierce", "flange_bend", "restrike", "progressive", "transfer", "other"];
+export const PART_SOURCES: PartSource[] = ["make", "buy", "outsource"];
+export const PART_STATUSES: PartStatus[] = ["waiting", "ordered", "received", "in_progress", "done"];
+
+export interface Partner {
+  id: string;
+  name: string;
+  is_customer: boolean;
+  is_supplier: boolean;
+  is_outsourcer: boolean;
+  biz_no: string | null;
+  contact_name: string | null;
+  phone: string | null;
+  email: string | null;
+  memo: string | null;
+  active: boolean;
+}
