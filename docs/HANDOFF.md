@@ -127,9 +127,15 @@
 - 화면: `/costs`(S70), `/costs/[id]`(S71), `/settings/rates`(S72), 금형 원가 탭. 데이터 `lib/data/costs.ts`, 액션 `lib/actions/costs.ts`, 부품 `components/costs/*`. 회사 정보·설비 화면의 임률 저장도 `set_labor_rate` 로 바꿈.
 - 테스트: `e2e_m4c.py`.
 
-## 6-8. 바로 다음 할 일 (M5 매출·리포트)
-- PRD 15장 M5: 매출·수금, 경영자 리포트. 미청구 합계는 `getUnbilled()`(D-051), 원가는 `listCosts()` 를 그대로 쓴다.
-- 나중: 메일 서비스(Resend 등) SMTP 연결 → 메일 템플릿을 token_hash 방식으로 교체. TV 모드(S81)는 현장 TV 계획이 생기면.
+## 6-8. M5 1부(매출·수금·미수) 완료 2026-12-25
+- SQL: `supabase/migrations/20261224000001_m5_sales.sql` (두 번 실행해도 됨) — `sales`·`payments`·`payment_allocations`, 보기 관리자·사무·경영자 / 쓰기 관리자·사무(RLS), 감사로그, 배분 규칙 트리거(D-059), 수금 저장 함수 `save_payment`. 테스트 `supabase/tests/m5_sales_test.sql`.
+- 계산: `packages/core/src/sales.ts` — 미수금·30/60/90일 구간·월별·고객사별·수주잔고·자동 배분·엑셀 붙여넣기 읽기. core 테스트 110개.
+- 화면: `/sales`(S23 탭 5개), `/sales/new`(S24), `/sales/payments/new`(S25), `/sales/export`(CSV), `/orders/paste`(붙여넣기). S20 목록에 매출액·미수금, S22 상세에 매출·수금 내역·변경·청구 대상. 데이터 `lib/data/sales.ts`, 액션 `lib/actions/sales.ts`, 부품 `components/sales/*`, `components/orders/paste-import.tsx`. 메뉴 '수주·매출'이 `/sales` 에서도 강조(`nav.ts` 의 `also`).
+- 테스트: `e2e_m5.py`.
+
+## 6-9. 바로 다음 할 일 (M5 2부 경영자 리포트)
+- S90 `/report`: KPI 8개·차트 5개·요약 문장·경고 박스·PDF(A4 가로 2쪽)·엑셀. 매출·미수는 `lib/data/sales.ts` + `@mes/core` sales, 미청구 합계는 `getUnbilled()`(D-051), 원가는 `listCosts()`, 가동률은 설비 계산을 그대로 쓴다.
+- 나중: 메일 서비스(Resend 등) SMTP 연결 → 메일 템플릿을 token_hash 방식으로 교체. TV 모드(S81)는 현장 TV 계획이 생기면. 수주 첨부(고객 발주서).
 
 ## 7. 제품 오너에게 나중에 받아야 할 것 (PRD 16.2)
 - 실제 공정 목록과 공정별 표준시간(현재 예시 8시간), 설비 목록·시간당 임률

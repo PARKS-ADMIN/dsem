@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Download } from "lucide-react";
+import { ClipboardPaste, Download } from "lucide-react";
 import { OrderStatusBadge, ProgressBar } from "@/components/status";
 import { Alert, Input, PageHeader, Select, buttonClass } from "@/components/ui";
 import { canEdit, requireMember } from "@/lib/auth";
 import { getPartners } from "@/lib/data/partners";
 import { listOrders } from "@/lib/data/orders";
+import { getSalesByOrder } from "@/lib/data/sales";
 import { readOrderFilters } from "@/lib/filters";
 import { shortDate, won } from "@/lib/format";
 import { t } from "@/lib/i18n";
@@ -19,8 +20,10 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
   const ctx = await requireMember({ roles: ["admin", "manager", "executive"] });
   const sp = await searchParams;
   const f = readOrderFilters(sp);
-  const [orders, customers] = await Promise.all([listOrders(ctx.company.id, f), getPartners(ctx.company.id, { customersOnly: true })]);
+  const [orders, customers, sales] = await Promise.all([listOrders(ctx.company.id, f), getPartners(ctx.company.id, { customersOnly: true }), getSalesByOrder(ctx.company.id)]);
   const total = orders.reduce((s, o) => s + o.amount, 0);
+  const salesOf = (id: string) => sales.get(id) ?? { supply: 0, outstanding: 0 };
+  const imported = typeof sp.imported === "string" ? Number(sp.imported) : 0;
   const query = new URLSearchParams(Object.entries(f).filter(([, v]) => v) as [string, string][]).toString();
   const filtered = Boolean(f.customer || f.q || f.from || f.to || f.status !== "in_progress");
 
@@ -31,17 +34,31 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
         description={t("orders.description")}
         actions={
           <>
+            <Link href="/sales" className={buttonClass("secondary")}>
+              {t("sales.title")}
+            </Link>
             <a href={`/orders/export?${query}`} className={buttonClass("secondary")}>
               <Download className="h-4 w-4" /> {t("common.excelDownload")}
             </a>
             {canEdit(ctx.role) && (
-              <Link href="/orders/new" className={buttonClass("primary")}>
-                {t("orders.new")}
-              </Link>
+              <>
+                <Link href="/orders/paste" className={buttonClass("secondary")}>
+                  <ClipboardPaste className="h-4 w-4" /> {t("orders.paste.button")}
+                </Link>
+                <Link href="/orders/new" className={buttonClass("primary")}>
+                  {t("orders.new")}
+                </Link>
+              </>
             )}
           </>
         }
       />
+
+      {imported > 0 && (
+        <div className="mb-4">
+          <Alert tone="ok">{t("orders.paste.done", { n: imported })}</Alert>
+        </div>
+      )}
 
       <form className="mb-4 grid gap-2 rounded-xl border border-slate-200 bg-white p-3 sm:grid-cols-2 lg:grid-cols-[150px_200px_1fr_150px_150px_auto]" method="get">
         <Select name="status" defaultValue={f.status} aria-label={t("orders.filterStatus")}>
@@ -79,7 +96,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
         <Alert tone="info">{filtered ? t("orders.empty") : t("orders.emptyFirst")}</Alert>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full min-w-[1000px] text-[15px]">
+          <table className="w-full min-w-[1180px] text-[15px]">
             <thead className="bg-slate-50 text-left text-sm text-slate-600">
               <tr>
                 <th className="px-3 py-2.5 font-semibold">{t("orders.orderNo")}</th>
@@ -92,6 +109,8 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
                 <th className="px-3 py-2.5 font-semibold">{t("orders.dueDate")}</th>
                 <th className="px-3 py-2.5 font-semibold">{t("orders.progress")}</th>
                 <th className="px-3 py-2.5 font-semibold">{t("orders.status")}</th>
+                <th className="px-3 py-2.5 text-right font-semibold">{t("orders.sales")}</th>
+                <th className="px-3 py-2.5 text-right font-semibold">{t("orders.receivable")}</th>
               </tr>
             </thead>
             <tbody>
@@ -119,6 +138,12 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
                   <td className="px-3 py-2.5">
                     <OrderStatusBadge status={o.status} />
                   </td>
+                  <td className="px-3 py-2.5 text-right num" data-testid="order-sales">
+                    {won(salesOf(o.id).supply)}
+                  </td>
+                  <td className={salesOf(o.id).outstanding > 0 ? "px-3 py-2.5 text-right font-semibold text-amber-700 num" : "px-3 py-2.5 text-right num"} data-testid="order-receivable">
+                    {won(salesOf(o.id).outstanding)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -129,9 +154,9 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
                 </td>
                 <td className="px-3 py-2.5 text-right font-semibold num">{orders.reduce((s, o) => s + o.moldCount, 0)}</td>
                 <td className="px-3 py-2.5 text-right font-semibold num">{won(total)}</td>
-                <td colSpan={3} className="px-3 py-2.5 text-xs text-slate-500">
-                  {t("orders.salesSoon")}
-                </td>
+                <td colSpan={3} />
+                <td className="px-3 py-2.5 text-right font-semibold num">{won(orders.reduce((a, o) => a + salesOf(o.id).supply, 0))}</td>
+                <td className="px-3 py-2.5 text-right font-semibold num">{won(orders.reduce((a, o) => a + salesOf(o.id).outstanding, 0))}</td>
               </tr>
             </tfoot>
           </table>

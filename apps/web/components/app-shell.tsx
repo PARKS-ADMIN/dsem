@@ -48,6 +48,7 @@ export interface ShellNavItem {
   href: string;
   label: string;
   milestone?: string;
+  also?: string[];
 }
 
 export interface ShellProps {
@@ -78,7 +79,10 @@ export function AppShell(props: ShellProps) {
     <nav aria-label="주 메뉴" className="flex flex-col gap-0.5 p-3">
       {props.items.map((item) => {
         const Icon = ICONS[item.key];
-        const active = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const active =
+          item.href === "/"
+            ? pathname === "/"
+            : [item.href, ...(item.also ?? [])].some((h) => pathname === h || pathname.startsWith(`${h}/`));
         if (item.milestone) {
           return (
             <span

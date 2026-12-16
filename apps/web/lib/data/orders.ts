@@ -158,3 +158,29 @@ export async function getOrderOptions(companyId: string): Promise<{ id: string; 
     label: `${o.order_no} · ${one(o.customer as unknown as { name: string })?.name ?? ""} · ${o.part_name}`,
   }));
 }
+
+export interface OrderChange {
+  id: string;
+  change_no: string;
+  title: string;
+  moldNo: string;
+  billable: boolean;
+  bill_amount: number;
+  billed: boolean;
+}
+
+/** S22 '변경·청구 대상': 이 수주 금형들의 변경이력 (청구 여부·금액) */
+export async function getOrderChanges(companyId: string, moldIds: string[]): Promise<OrderChange[]> {
+  if (moldIds.length === 0) return [];
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("change_records")
+    .select("id,change_no,title,billable,bill_amount,billed,mold:molds(mold_no)")
+    .eq("company_id", companyId)
+    .in("mold_id", moldIds)
+    .order("requested_on", { ascending: false })
+    .limit(200);
+  return ((data ?? []) as unknown as { id: string; change_no: string; title: string; billable: boolean; bill_amount: number | null; billed: boolean; mold: { mold_no: string } | null }[]).map(
+    (c) => ({ id: c.id, change_no: c.change_no, title: c.title, moldNo: c.mold?.mold_no ?? "", billable: c.billable, bill_amount: Number(c.bill_amount ?? 0), billed: c.billed }),
+  );
+}

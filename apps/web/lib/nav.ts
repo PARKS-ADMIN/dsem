@@ -22,6 +22,8 @@ export interface NavItem {
   roles: Role[];
   /** 아직 안 만든 메뉴면 어느 단계에서 열리는지 */
   milestone?: string;
+  /** 이 메뉴에 속하는 다른 화면 주소 (메뉴 강조용) */
+  also?: string[];
 }
 
 const ALL: Role[] = ["admin", "manager", "executive", "worker"];
@@ -31,7 +33,7 @@ const OFFICE: Role[] = ["admin", "manager", "executive"];
 export const NAV_ITEMS: NavItem[] = [
   { key: "home", href: "/", roles: ALL },
   { key: "shop", href: "/shop", roles: ["worker", "admin", "manager"] },
-  { key: "orders", href: "/orders", roles: OFFICE },
+  { key: "orders", href: "/orders", roles: OFFICE, also: ["/sales"] },
   { key: "molds", href: "/molds", roles: ALL },
   { key: "schedule", href: "/schedule", roles: OFFICE },
   { key: "dispatch", href: "/dispatch", roles: ["admin", "manager"] },

@@ -24,7 +24,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
   return (
     <AppShell
-      items={navFor(ctx.role).map((i) => ({ key: i.key, href: i.href, label: t(`nav.${i.key}`), milestone: i.milestone }))}
+      items={navFor(ctx.role).map((i) => ({ key: i.key, href: i.href, label: t(`nav.${i.key}`), milestone: i.milestone, also: i.also }))}
       soonLabel={t("common.soon")}
       companyName={ctx.company.name}
       companies={companies}

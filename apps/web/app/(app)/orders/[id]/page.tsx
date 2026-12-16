@@ -9,7 +9,9 @@ import { AuditLink } from "@/components/audit-link";
 import { Alert, Card, CardTitle, PageHeader, buttonClass } from "@/components/ui";
 import { setOrderStatus } from "@/lib/actions/orders";
 import { canEdit, requireMember } from "@/lib/auth";
-import { getOrder } from "@/lib/data/orders";
+import { getOrder, getOrderChanges } from "@/lib/data/orders";
+import { listPayments, listSales } from "@/lib/data/sales";
+import { PaymentsTable, SalesTable } from "@/components/sales/tables";
 import { refreshStaleMetrics } from "@/lib/metrics";
 import { kstToday, shortDate, won } from "@/lib/format";
 import { t } from "@/lib/i18n";
@@ -31,6 +33,12 @@ export default async function OrderDetailPage({ params, searchParams }: PageProp
   const cancelled = order.molds.length - live.length;
   const allocated = live.reduce((s, m) => s + m.amount, 0);
   const edit = canEdit(ctx.role);
+  const [sales, changes] = await Promise.all([listSales(ctx.company.id, { order: order.id }), getOrderChanges(ctx.company.id, order.molds.map((m) => m.id))]);
+  const payments = sales.length > 0 ? await listPayments(ctx.company.id, { customer: order.customer?.id, salesIds: sales.map((s) => s.id) }) : [];
+  const live2 = sales.filter((s) => s.status === "normal");
+  const salesSupply = live2.reduce((a, s) => a + s.supply, 0);
+  const outstanding = live2.reduce((a, s) => a + s.outstanding, 0);
+  const unbilled = changes.filter((c) => c.billable && !c.billed).reduce((a, c) => a + c.bill_amount, 0);
 
   return (
     <>
@@ -63,8 +71,18 @@ export default async function OrderDetailPage({ params, searchParams }: PageProp
           <Alert tone="ok">{t("orders.saved")}</Alert>
         </div>
       )}
+      {sp.sale && (
+        <div className="mb-4">
+          <Alert tone="ok">{t("sales.saleSaved")}</Alert>
+        </div>
+      )}
+      {sp.paid && (
+        <div className="mb-4">
+          <Alert tone="ok">{t("sales.paymentSaved")}</Alert>
+        </div>
+      )}
 
-      <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Summary label={t("orders.status")}>
           <OrderStatusBadge status={order.status} />
         </Summary>
@@ -76,6 +94,12 @@ export default async function OrderDetailPage({ params, searchParams }: PageProp
         </Summary>
         <Summary label={t("orders.progress")}>
           <ProgressBar value={order.progress} />
+        </Summary>
+        <Summary label={t("orders.sales")} sub={t("sales.salesRate", { pct: order.amount > 0 ? Math.round((salesSupply / order.amount) * 1000) / 10 : 0 })} testId="order-sales-total">
+          <span className="num">{won(salesSupply)}</span>
+        </Summary>
+        <Summary label={t("orders.receivable")} testId="order-outstanding">
+          <span className={outstanding > 0 ? "text-amber-700 num" : "num"}>{won(outstanding)}</span>
         </Summary>
       </div>
 
@@ -135,17 +159,65 @@ export default async function OrderDetailPage({ params, searchParams }: PageProp
         {cancelled > 0 && <p className="mt-2 text-sm text-slate-500">{t("enums.moldStatus.cancelled")} {t("common.count", { n: cancelled })}</p>}
       </Card>
 
-      <div className="mt-5 grid gap-3 md:grid-cols-3">
-        {[
-          [t("orders.salesTab"), t("orders.salesSoon")],
-          [t("orders.changesTab"), t("common.comingIn", { m: "M4" })],
-          [t("orders.attachTab"), t("orders.attachSoon")],
-        ].map(([title, body]) => (
-          <div key={title} className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-500">
-            <p className="font-semibold text-slate-700">{title}</p>
-            <p className="mt-1">{body}</p>
+      <Card className="mt-5">
+        <CardTitle
+          action={
+            edit && order.status !== "cancelled" ? (
+              <div className="flex flex-wrap gap-2">
+                <Link href={`/sales/payments/new?customer=${order.customer?.id ?? ""}&order=${order.id}`} className={buttonClass("secondary")}>
+                  {t("sales.newPayment")}
+                </Link>
+                <Link href={`/sales/new?order=${order.id}`} className={buttonClass("primary")}>
+                  {t("sales.newSale")}
+                </Link>
+              </div>
+            ) : undefined
+          }
+        >
+          {t("orders.salesTab")}
+        </CardTitle>
+        <SalesTable rows={sales} edit={edit} hideOrder />
+        {payments.length > 0 && (
+          <div className="mt-5">
+            <h3 className="mb-2 font-bold">{t("sales.paymentList")}</h3>
+            <PaymentsTable rows={payments} edit={edit} />
           </div>
-        ))}
+        )}
+      </Card>
+
+      <div className="mt-5 grid gap-3 md:grid-cols-[2fr_1fr]">
+        <Card>
+          <CardTitle>
+            {t("orders.changesTab")} <span className="text-base font-medium text-slate-500">({changes.length})</span>
+          </CardTitle>
+          {changes.length === 0 ? (
+            <p className="text-slate-500">{t("common.none")}</p>
+          ) : (
+            <>
+              <ul className="divide-y divide-slate-100 text-[15px]">
+                {changes.map((c) => (
+                  <li key={c.id} className="flex flex-wrap items-center gap-2 py-2">
+                    <Link href={`/changes/${c.id}`} className="font-mono text-sm font-semibold text-brand-700 hover:underline">
+                      {c.change_no}
+                    </Link>
+                    <span className="font-mono text-sm text-slate-500">{c.moldNo}</span>
+                    <span className="flex-1">{c.title}</span>
+                    {c.billable && (
+                      <span className={c.billed ? "text-sm text-slate-500" : "text-sm font-semibold text-amber-700"}>
+                        {c.billed ? t("orders.billed") : t("orders.unbilled")} {won(c.bill_amount)}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {unbilled > 0 && <p className="mt-2 text-sm font-semibold text-amber-700">{t("orders.unbilledSum", { n: won(unbilled) })}</p>}
+            </>
+          )}
+        </Card>
+        <div className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-500">
+          <p className="font-semibold text-slate-700">{t("orders.attachTab")}</p>
+          <p className="mt-1">{t("orders.attachSoon")}</p>
+        </div>
       </div>
 
       {order.memo && (
@@ -168,9 +240,9 @@ export default async function OrderDetailPage({ params, searchParams }: PageProp
   );
 }
 
-function Summary({ label, sub, children }: { label: string; sub?: string; children: ReactNode }) {
+function Summary({ label, sub, testId, children }: { label: string; sub?: string; testId?: string; children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm" data-testid={testId}>
       <p className="text-sm text-slate-500">{label}</p>
       <div className="mt-1 flex flex-wrap items-center gap-2 text-xl font-bold">{children}</div>
       {sub && <p className="mt-1 text-xs text-slate-500">{sub}</p>}
