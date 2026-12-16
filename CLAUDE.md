@@ -38,6 +38,7 @@ Claude Code 가 이 저장소에서 작업할 때 가장 먼저 읽는 파일이
 - 설비 상태는 저장하지 않고 화면을 열 때 `packages/core/src/equipment.ts` 의 `equipmentState()` 로 계산한다(D-035). '5초 안 반영'은 `components/auto-refresh.tsx` 3초 새로 그리기(D-034).
 - 수신 API(`/api/v1/...`)는 로그인 없이 `x-api-key` 로만 들어온다. `proxy.ts` matcher 에서 빠져 있으니 키 확인을 route 안에서 반드시 먼저 한다. 키 원문은 저장하지 않는다(D-040).
 - 변경이력 저장·재작업 공정 추가는 DB 함수(`save_change_record`, `add_rework_task`). 현장 '불량' → 변경 초안은 DB 트리거라 앱 코드에 없다(D-049). 이 트리거는 `next_number` 를 부르므로 서비스 키(또는 회사 사용자)로 쓸 때만 동작한다. 화면의 실제 추가 시간·원가는 저장하지 않고 열 때 계산(D-050).
+- 원가는 저장하지 않는다. `lib/data/costs.ts` 가 읽어서 `@mes/core` 의 `moldCost()` 로 계산(D-053). 임률은 꼭 `set_labor_rate` 함수로 저장(같은 날 한 줄 고유 인덱스, D-054).
 - 발주 저장·확정·입고·취소는 DB 함수로만(`save_purchase_order` 등, 실패하면 전부 취소). 외주 공정 '완료'는 입고 함수가 바꾸고, 그 뒤 반환된 금형에 `recalcMolds()` (D-045).
 - 인쇄 화면은 `app/(print)/` 그룹(메뉴 없음). A4 모양은 `globals.css` 의 `.a4-page`, `.print-table`.
 - zod 로 숫자 칸을 받을 때 빈칸 `""` 을 `z.coerce.number()` 에 넣으면 0 이 된다. 빈칸 의미가 있으면 `z.union([z.literal(""), z.number()])`. (D-006)
@@ -58,11 +59,12 @@ python3 scripts/local-stack/e2e_m3.py        # M3 설비 현황·상세 (e2e_m2_
 python3 scripts/local-stack/e2e_m3b.py       # M3 모니터링·API 키·수신 API (e2e_m3 다음에)
 python3 scripts/local-stack/e2e_m4.py        # M4 조달: 발주·입고·외주 전환 (e2e_m3b 다음에)
 python3 scripts/local-stack/e2e_m4b.py       # M4 변경이력·감사로그 (e2e_m4 다음에)
+python3 scripts/local-stack/e2e_m4c.py       # M4 원가·임률 (e2e_m4b 다음에)
 bash scripts/local-stack/reset.sh            # 테스트 데이터 비우기
 ```
 - 로컬 스택 주의: 예전 프로세스가 같은 포트(9999 등)를 잡고 있으면 이상한 오류가 난다. `pgrep -af auth` 로 확인 후 정리.
 - 새 마이그레이션은 `supabase/migrations/YYYYMMDDHHMMSS_이름.sql` 로 추가하고, `supabase/tests/` 에 RLS 테스트를 같이 쓴다.
 
 ## 일하는 순서
-- 마일스톤 순서(PRD 15장): M0(완료) → M1 수주·금형(완료) → M2 공정·작업일보(완료) → M3 설비·모니터링(완료) → **M4 조달·변경·원가**(1부 조달·2부 변경이력 완료) → M5 매출·리포트 → M6 AI 검색 → M7 마무리.
+- 마일스톤 순서(PRD 15장): M0(완료) → M1 수주·금형(완료) → M2 공정·작업일보(완료) → M3 설비·모니터링(완료) → M4 조달·변경·원가(완료) → **M5 매출·리포트** → M6 AI 검색 → M7 마무리.
 - 각 마일스톤 끝: PRD 11장 완료 기준 체크 → 단위·RLS·E2E 테스트 → 스크린샷으로 화면 확인 → `README.md` 화면 표와 `lib/nav.ts` 의 `milestone` 표시 갱신.

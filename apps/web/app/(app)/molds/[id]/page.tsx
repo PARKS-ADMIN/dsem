@@ -27,6 +27,8 @@ import { PoTable } from "@/components/procurement/po-table";
 import { AuditLink } from "@/components/audit-link";
 import { ChangeTable } from "@/components/changes/change-table";
 import { listChanges } from "@/lib/data/changes";
+import { getCostDetail } from "@/lib/data/costs";
+import { CompositionBar, CostSummary } from "@/components/costs/cost-parts";
 import { getWorkLogs } from "@/lib/data/worklogs";
 import { MAX_UPLOAD_BYTES } from "@/lib/env";
 import { kstToday, shortDate } from "@/lib/format";
@@ -44,7 +46,7 @@ const TABS: { key: Tab; milestone?: string; office?: boolean }[] = [
   { key: "work" },
   { key: "procurement", office: true },
   { key: "changes", office: true },
-  { key: "cost", milestone: "M4", office: true },
+  { key: "cost", office: true },
   { key: "docs" },
 ];
 
@@ -64,7 +66,7 @@ export default async function MoldDetailPage({ params, searchParams }: PageProps
   const today = kstToday();
   const open = !["done", "delivered", "cancelled"].includes(mold.status);
 
-  const [counts, members, parts, docs, orders, tasks, processes, equipment, templates, workers, logs, logRefs, pos, changes] = await Promise.all([
+  const [counts, members, parts, docs, orders, tasks, processes, equipment, templates, workers, logs, logRefs, pos, changes, costDetail] = await Promise.all([
     getMoldCounts(mold.id),
     edit ? getMemberOptions(ctx.company.id) : Promise.resolve([]),
     tab === "parts" || tab === "process" ? getParts(mold.id) : Promise.resolve([]),
@@ -79,6 +81,7 @@ export default async function MoldDetailPage({ params, searchParams }: PageProps
     tab === "work" ? getLogRefs(ctx.company.id) : Promise.resolve(null),
     tab === "procurement" && office ? listPurchaseOrders(ctx.company.id, { tab: "material", open: false, moldId: mold.id }) : Promise.resolve([]),
     tab === "changes" && office ? listChanges(ctx.company.id, { moldId: mold.id }) : Promise.resolve([]),
+    tab === "cost" && office ? getCostDetail(ctx.company.id, mold.id, kstToday()) : Promise.resolve(null),
   ]);
   const cloneOrders = orders.some((o) => o.id === mold.order_id) || !mold.order
     ? orders
@@ -252,6 +255,12 @@ export default async function MoldDetailPage({ params, searchParams }: PageProps
               </div>
             )}
             {changes.length === 0 ? <p className="py-6 text-center text-slate-500">{t("changes.moldTabEmpty")}</p> : <ChangeTable rows={changes} today={today} showMold={false} />}
+          </div>
+        )}
+        {tab === "cost" && costDetail && (
+          <div className="space-y-4">
+            <CostSummary cost={costDetail.cost} detailHref={`/costs/${mold.id}`} />
+            <CompositionBar cost={costDetail.cost} hrefFor={(k) => `/costs/${mold.id}?tab=${k}#evidence`} />
           </div>
         )}
         {tab === "docs" && <DocumentsPanel moldId={mold.id} docs={docs} editable={edit} maxBytes={MAX_UPLOAD_BYTES} />}

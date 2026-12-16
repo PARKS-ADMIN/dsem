@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, ChevronRight, Gauge, Handshake, History, KeyRound, ListChecks, PlugZap, Tablet, Users } from "lucide-react";
+import { Building2, ChevronRight, Coins, Gauge, Handshake, History, KeyRound, ListChecks, PlugZap, Tablet, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { t } from "@/lib/i18n";
@@ -18,6 +18,7 @@ export default async function SettingsPage() {
     { href: "/settings/equipment", label: t("settings.equipment"), icon: Gauge, admin: false },
     { href: "/settings/api-keys", label: t("settings.apiKeys"), icon: PlugZap, admin: true },
     { href: "/settings/templates", label: t("settings.templates"), icon: ListChecks, admin: false },
+    { href: "/settings/rates", label: t("settings.rates"), icon: Coins, admin: false },
     { href: "/partners", label: t("settings.partners"), icon: Handshake, admin: false },
     { href: "/settings/audit", label: t("settings.audit"), icon: History, admin: false },
   ].filter((i) => !i.admin || ctx.role === "admin");

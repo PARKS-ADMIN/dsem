@@ -121,8 +121,14 @@
 - 화면: `/changes`(S60), `/changes/new`·`/changes/[id]`(S61), `/settings/audit`(S62). 데이터 `lib/data/changes.ts`·`lib/data/audit.ts`, 액션 `lib/actions/changes.ts`, 부품 `components/changes/*`, [변경 기록] 버튼 `components/audit-link.tsx`(금형·수주·발주·변경 상세).
 - 테스트: `e2e_m4b.py`.
 
-## 6-7. 바로 다음 할 일 (M4 3부 원가·임률)
-- 원가 S70~S72, 임률(F7). 확정한 발주 금액이 재료비·외주가공비가 된다(10장). 임률 고르기는 `pickRate` 를 그대로 쓴다.
+## 6-7. M4 3부(원가·임률) 완료 2026-12-24 — M4 끝
+- SQL: `supabase/migrations/20261223000001_m4_costs.sql` (두 번 실행해도 됨) — 기타 비용 `cost_adjustments`(D-055), 임률 같은 날 한 줄 고유 인덱스(기존 중복은 최신만 남김), 임률 저장 함수 `set_labor_rate`(D-054). 테스트 `supabase/tests/m4_costs_test.sql`.
+- 계산: `packages/core/src/costs.ts` — `moldCost`(PRD 10.4 전부), 원가율 색. core 테스트 98개(★ MCT 120분 × 60,000원 = 120,000원 포함).
+- 화면: `/costs`(S70), `/costs/[id]`(S71), `/settings/rates`(S72), 금형 원가 탭. 데이터 `lib/data/costs.ts`, 액션 `lib/actions/costs.ts`, 부품 `components/costs/*`. 회사 정보·설비 화면의 임률 저장도 `set_labor_rate` 로 바꿈.
+- 테스트: `e2e_m4c.py`.
+
+## 6-8. 바로 다음 할 일 (M5 매출·리포트)
+- PRD 15장 M5: 매출·수금, 경영자 리포트. 미청구 합계는 `getUnbilled()`(D-051), 원가는 `listCosts()` 를 그대로 쓴다.
 - 나중: 메일 서비스(Resend 등) SMTP 연결 → 메일 템플릿을 token_hash 방식으로 교체. TV 모드(S81)는 현장 TV 계획이 생기면.
 
 ## 7. 제품 오너에게 나중에 받아야 할 것 (PRD 16.2)

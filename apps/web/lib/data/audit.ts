@@ -18,6 +18,7 @@ export const AUDIT_TABLES = [
   "work_logs",
   "purchase_orders",
   "change_records",
+  "cost_adjustments",
   "partners",
   "equipment",
   "workers",
@@ -121,6 +122,8 @@ const ENUMS: Record<string, Record<string, string>> = {
   change_records: { status: "changeStatus", type: "changeType", requester: "changeRequester" },
   equipment: { type: "equipmentType" },
   memberships: { role: "_roles" },
+  cost_adjustments: { category: "_costcat" },
+  labor_rates: { target_type: "_ratekind" },
 };
 
 const HIDDEN = new Set(["id", "company_id", "created_at", "updated_at", "created_by"]);
@@ -190,7 +193,7 @@ export async function listAudit(companyId: string, f: AuditFilters): Promise<Aud
       if (UUID.test(v)) return (USER_FIELDS.has(field) ? users.get(v) : refNames.get(v)) || t("audit.deletedRef");
       const en = ENUMS[table]?.[field];
       if (en) {
-        const path = en === "_roles" ? `roles.${v}` : `enums.${en}.${v}`;
+        const path = en === "_roles" ? `roles.${v}` : en === "_costcat" ? `costs.cat.${v}` : en === "_ratekind" ? `costs.rateKinds.${v}` : `enums.${en}.${v}`;
         const s = t(path);
         if (s !== path) return s;
       }

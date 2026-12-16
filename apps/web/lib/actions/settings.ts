@@ -80,22 +80,15 @@ export async function saveCompany(_prev: ActionState, formData: FormData): Promi
     .eq("id", ctx.company.id);
   if (error) return { error: friendly(error) };
 
-  // 회사 기본 임률: 바뀐 경우에만 오늘부터 새 이력 추가 (과거 원가는 그대로)
-  const { data: lastRate } = await supabase
-    .from("labor_rates")
-    .select("rate_per_hour")
-    .eq("company_id", ctx.company.id)
-    .eq("target_type", "company")
-    .order("effective_from", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (!lastRate || Number(lastRate.rate_per_hour) !== v.default_rate) {
-    const { error: rateErr } = await supabase
-      .from("labor_rates")
-      .insert({ company_id: ctx.company.id, target_type: "company", rate_per_hour: v.default_rate });
-    if (rateErr) return { error: friendly(rateErr) };
-  }
+  // 회사 기본 임률: 바뀐 경우에만 오늘부터 새 이력 (과거 원가는 그대로, D-054)
+  const { error: rateErr } = await supabase.rpc("set_labor_rate", {
+    p_company_id: ctx.company.id,
+    p_target_type: "company",
+    p_target_id: null,
+    p_rate: v.default_rate,
+    p_from: null,
+  });
+  if (rateErr) return { error: friendly(rateErr) };
 
   refresh();
   return { ok: true, message: t("common.saved") };
@@ -158,22 +151,14 @@ export async function saveEquipment(_prev: ActionState, formData: FormData): Pro
     }
 
     if (r.rate !== "" && r.rate !== undefined) {
-      const { data: last } = await supabase
-        .from("labor_rates")
-        .select("rate_per_hour")
-        .eq("company_id", ctx.company.id)
-        .eq("target_type", "equipment")
-        .eq("target_id", id)
-        .order("effective_from", { ascending: false })
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (!last || Number(last.rate_per_hour) !== r.rate) {
-        const { error } = await supabase
-          .from("labor_rates")
-          .insert({ company_id: ctx.company.id, target_type: "equipment", target_id: id, rate_per_hour: r.rate });
-        if (error) return { error: friendly(error) };
-      }
+      const { error } = await supabase.rpc("set_labor_rate", {
+        p_company_id: ctx.company.id,
+        p_target_type: "equipment",
+        p_target_id: id,
+        p_rate: r.rate,
+        p_from: null,
+      });
+      if (error) return { error: friendly(error) };
     }
   }
 
