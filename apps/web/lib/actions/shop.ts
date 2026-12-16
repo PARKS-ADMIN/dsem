@@ -1,5 +1,5 @@
 "use server";
-import { workMinutes } from "@mes/core";
+import { moldStatusForStage, workMinutes } from "@mes/core";
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { z } from "zod";
@@ -210,6 +210,25 @@ async function closeLog(
   return { ok: true };
 }
 
+/**
+ * 작업을 시작하면 금형 상태를 그 공정 단계로 바꾼다 (설계·가공·열처리·조립·T/O·수정, D-024).
+ * 완료·납품·취소된 금형과 소재·검사·납품 단계 공정은 건드리지 않는다.
+ */
+async function advanceMoldStatus(companyId: string, moldId: string, taskId: string) {
+  const db = createAdminClient();
+  const { data } = await db.from("mold_tasks").select("process:processes(stage)").eq("company_id", companyId).eq("id", taskId).maybeSingle();
+  const stage = (data?.process as unknown as { stage: string } | null)?.stage;
+  const next = stage ? moldStatusForStage(stage) : null;
+  if (!next) return;
+  await db
+    .from("molds")
+    .update({ status: next })
+    .eq("company_id", companyId)
+    .eq("id", moldId)
+    .not("status", "in", "(done,delivered,cancelled)")
+    .neq("status", next);
+}
+
 const startSchema = z.object({
   taskId: z.string().uuid(),
   equipmentId: z.string().uuid().nullable(),
@@ -279,6 +298,7 @@ export async function startWork(input: z.infer<typeof startSchema>): Promise<Res
     return { error: friendlyError(error) };
   }
   await db.from("mold_tasks").update({ status: "in_progress" }).eq("company_id", company.id).eq("id", taskId);
+  await advanceMoldStatus(company.id, task.mold_id as string, taskId);
   await recalcMolds(company.id, touched);
   refresh();
   return { ok: true };

@@ -869,5 +869,111 @@
     "signWorker": "작업자",
     "signLead": "반장",
     "signManager": "관리자"
+  },
+  "equipment": {
+    "description": "설비가 지금 일하는지, 누가 무엇을 하는지, 오늘 얼마나 돌았는지 봅니다. 몇 초마다 저절로 바뀝니다.",
+    "summaryRunning": "가동 {n} / 전체 {total}",
+    "summaryRate": "오늘 평균 가동률",
+    "addEquipment": "+ 설비 등록",
+    "empty": "등록된 설비가 없습니다. 설정 → 설비에서 등록해 주세요.",
+    "state": {
+      "running": "가동",
+      "idle": "대기",
+      "stopped": "정지",
+      "off": "꺼짐"
+    },
+    "source": {
+      "work_log": "작업일보",
+      "api": "자동수집",
+      "manual": "비가동 등록"
+    },
+    "sourceTitle": "상태를 알게 된 곳: {source}",
+    "todayRate": "오늘 가동률",
+    "overtime": "잔업 포함",
+    "noJob": "하는 작업 없음",
+    "since": "{time}부터",
+    "paused": "일시정지",
+    "elapsed": "{h}시간 {m}분째",
+    "elapsedMin": "{m}분째",
+    "runHours": "가동 {h}",
+    "liveHint": "자동 갱신 중",
+    "info": "기본정보",
+    "name": "설비명",
+    "type": "종류",
+    "maker": "제작사",
+    "model": "모델·크기",
+    "installedOn": "설치일",
+    "rate": "시간당 임률",
+    "rateDefault": "회사 기본 임률",
+    "code": "연동 코드",
+    "copyCode": "연동 코드 복사",
+    "editHint": "종류·임률·사용 여부는 설정 → 설비에서 바꿉니다.",
+    "now": "지금 상태",
+    "timeline": "오늘 타임라인",
+    "legendRun": "가동",
+    "legendStop": "비가동",
+    "legendIdle": "대기",
+    "todaySum": "오늘 가동 {run} / 부하 {load}",
+    "fromEvents": "자동수집 기준",
+    "fromLogs": "작업일보 기준",
+    "rateChart": "가동률",
+    "period": {
+      "day": "일",
+      "week": "주",
+      "month": "월"
+    },
+    "periodRange": {
+      "day": "최근 14일",
+      "week": "최근 8주",
+      "month": "최근 6개월"
+    },
+    "holiday": "쉬는 날",
+    "ranking": "비가동 사유 순위",
+    "rankingEmpty": "이 기간에 비가동 기록이 없습니다.",
+    "recent": "최근 작업일보 20건",
+    "recentEmpty": "이 설비로 한 작업일보가 아직 없습니다.",
+    "col": {
+      "worker": "작업자",
+      "mold": "금형",
+      "process": "공정",
+      "start": "시작",
+      "end": "종료",
+      "minutes": "작업시간",
+      "result": "결과"
+    },
+    "running": "진행 중",
+    "link": "연동",
+    "linkNone": "아직 받은 신호가 없습니다. 설비에서 자동으로 신호를 보내려면 이 연동 코드를 수집 장치에 넣습니다. (연결 방법은 다음 단계에서 엽니다)",
+    "linkLast": "마지막 수신: {time}",
+    "linkRecent": "최근 수신 신호 10건",
+    "eventCol": {
+      "event": "신호",
+      "value": "값",
+      "program": "프로그램",
+      "occurred": "발생 시각",
+      "received": "받은 시각"
+    },
+    "event": {
+      "RUN": "가동",
+      "IDLE": "대기",
+      "STOP": "정지",
+      "ALARM": "알람",
+      "COUNT": "카운트"
+    },
+    "notFound": "설비를 찾을 수 없습니다.",
+    "back": "설비 현황으로",
+    "downtime": {
+      "register": "비가동 직접 등록",
+      "registerHint": "고장·자재 대기 등으로 설비가 멈췄을 때 등록합니다. 끝나면 [비가동 끝]을 누릅니다.",
+      "reason": "사유",
+      "pickReason": "사유를 고르세요",
+      "note": "메모",
+      "startedAt": "시작 시각",
+      "startedAtHint": "비우면 지금",
+      "submit": "비가동 등록",
+      "open": "비가동 중: {reason} ({time}부터)",
+      "end": "비가동 끝",
+      "timeRange": "시작 시각은 최근 7일 안, 지금보다 앞이어야 합니다."
+    }
   }
 }

@@ -35,6 +35,7 @@ Claude Code 가 이 저장소에서 작업할 때 가장 먼저 읽는 파일이
 - 진척률·신호등 같은 계산 캐시는 `lib/metrics.ts` 의 `recalcMolds()` 로만 쓴다. 공정·작업일보를 바꾸는 서버 액션 끝에서 꼭 호출. (D-018)
 - 편집 표가 서버 새 값을 받으려면 props→state 동기화(서명 비교) 패턴 사용 (`components/settings/equipment-editor.tsx` 참고).
 - 현장 화면(`/shop`)은 로그인 없는 단말도 쓰므로 `lib/shop/session.ts` 의 `getShopActor()` 로 작업자를 확인하고 서비스 키로 읽고 쓴다. 모든 쿼리에 `company_id` 필수. (D-023)
+- 설비 상태는 저장하지 않고 화면을 열 때 `packages/core/src/equipment.ts` 의 `equipmentState()` 로 계산한다(D-035). '5초 안 반영'은 `components/auto-refresh.tsx` 3초 새로 그리기(D-034).
 - 인쇄 화면은 `app/(print)/` 그룹(메뉴 없음). A4 모양은 `globals.css` 의 `.a4-page`, `.print-table`.
 - zod 로 숫자 칸을 받을 때 빈칸 `""` 을 `z.coerce.number()` 에 넣으면 0 이 된다. 빈칸 의미가 있으면 `z.union([z.literal(""), z.number()])`. (D-006)
 
@@ -50,11 +51,12 @@ python3 scripts/local-stack/e2e_m1.py        # M1 (e2e_m0 다음에)
 python3 scripts/local-stack/e2e_m2.py        # M2 (e2e_m1 다음에)
 python3 scripts/local-stack/e2e_m2_shop.py   # M2 현장 화면 (e2e_m2 다음에)
 python3 scripts/local-stack/e2e_m2_office.py # M2 사무 화면·오프라인 (e2e_m2_shop 다음에)
+python3 scripts/local-stack/e2e_m3.py        # M3 설비 현황·상세 (e2e_m2_office 다음에)
 bash scripts/local-stack/reset.sh            # 테스트 데이터 비우기
 ```
 - 로컬 스택 주의: 예전 프로세스가 같은 포트(9999 등)를 잡고 있으면 이상한 오류가 난다. `pgrep -af auth` 로 확인 후 정리.
 - 새 마이그레이션은 `supabase/migrations/YYYYMMDDHHMMSS_이름.sql` 로 추가하고, `supabase/tests/` 에 RLS 테스트를 같이 쓴다.
 
 ## 일하는 순서
-- 마일스톤 순서(PRD 15장): M0(완료) → M1 수주·금형(완료) → M2 공정·작업일보(완료) → **M3 설비·모니터링** → M4 조달·변경·원가 → M5 매출·리포트 → M6 AI 검색 → M7 마무리.
+- 마일스톤 순서(PRD 15장): M0(완료) → M1 수주·금형(완료) → M2 공정·작업일보(완료) → **M3 설비·모니터링**(1부 완료) → M4 조달·변경·원가 → M5 매출·리포트 → M6 AI 검색 → M7 마무리.
 - 각 마일스톤 끝: PRD 11장 완료 기준 체크 → 단위·RLS·E2E 테스트 → 스크린샷으로 화면 확인 → `README.md` 화면 표와 `lib/nav.ts` 의 `milestone` 표시 갱신.

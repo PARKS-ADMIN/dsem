@@ -61,3 +61,8 @@ export function hoursText(minutes: number | null | undefined): string {
   if (!minutes) return "0";
   return String(Math.round((minutes / 60) * 10) / 10);
 }
+
+/** 지금 시각(ms). 서버 화면은 로그인 확인(cookies) 뒤에 부른다 (D-002) */
+export function nowMs(): number {
+  return Date.now();
+}
