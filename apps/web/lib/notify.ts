@@ -19,13 +19,13 @@ export async function refreshNotifications(companyId: string, nowMs = Date.now()
       if (error || !claimed) return 0;
     }
     const today = toKstDate(new Date(nowMs));
-    // 날이 바뀌면 진척률·예상완료·신호등을 다시 계산 (아무도 안 고쳐도 시간이 지나면 지연이 된다, D-077)
+    // 날이 바뀌면 진행 중 금형의 진척률·예상완료·신호등을 다시 계산 (아무도 안 고쳐도 시간이 지나면 지연이 된다, D-077).
+    // 한 번도 계산되지 않은 금형(데모·옮겨 온 데이터)은 상태와 상관없이 한 번 계산한다.
     const { data: stale } = await db
       .from("molds")
       .select("id")
       .eq("company_id", companyId)
-      .not("status", "in", "(done,delivered,cancelled)")
-      .or(`metrics_date.is.null,metrics_date.lt.${today}`)
+      .or(`metrics_date.is.null,and(status.not.in.(done,delivered,cancelled),metrics_date.lt.${today})`)
       .limit(500);
     if (stale?.length) await recalcMolds(companyId, stale.map((m) => m.id as string));
     const [{ data: company }, { data: members }, { data: molds }, { data: logs }] = await Promise.all([

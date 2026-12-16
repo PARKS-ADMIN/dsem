@@ -45,7 +45,7 @@ ORDERS = [
     (0, "NX7", "66111-NX700", "FRT DOOR INNER", 60, 20, 186_000_000, "in_progress"),
     (1, "SV3", "65511-SV300", "RR FLOOR PNL", 50, 5, 142_000_000, "in_progress"),
     (0, "NX7", "71211-NX700", "CTR PILLAR INNER", 95, -12, 96_000_000, "delivered"),
-    (2, "TQ1", "84711-TQ100", "DASH LWR PNL", 30, 40, 118_000_000, "in_progress"),
+    (2, "TQ1", "84711-TQ100", "DASH LWR PNL", 12, 40, 118_000_000, "in_progress"),
     (1, "SV3", "87211-SV300", "ROOF RAIL", 75, -3, 88_000_000, "in_progress"),
 ]
 # 금형: 수주, OP, 종류, 이름, 지금 공정 위치(이 앞은 완료), 계약금액, 담당 진행률(%) — None 이면 납품 완료
@@ -115,6 +115,55 @@ def plan_logs():
     return logs, task_span
 
 
+# 진행 중 금형의 신호등이 골고루 나오게 (초록 5, 노랑 2, 빨강 3). ROOF RAIL(수주 4)은 납기가 이미 지나 빨강.
+TARGET = {2: "red", 3: "red", 4: "yellow", 5: "green", 6: "red", 7: "green", 8: "green", 9: "yellow", 10: "green", 11: "green"}
+DAY = 480  # 하루 근무 분
+
+
+def plan_tasks(logs, span):
+    """공정 계획일: 끝난 공정은 실제 작업한 날, 남은 공정은 오늘부터 차례로.
+    노랑 금형은 진행 중 공정의 계획 종료를 어제로(하루 밀림), 납기는 목표 신호등에 맞춰 정한다."""
+    actual = {}
+    for l in logs:
+        if not l[8]:
+            actual[(l[0], l[1])] = actual.get((l[0], l[1]), 0) + l[6]
+    plan, mold_due = {}, {}
+    for mi, m in enumerate(MOLDS):
+        cur = m[4]
+        cursor = 0
+        for ti, (code, minutes, _ws, _es) in enumerate(PROCS):
+            if cur is None or ti < cur:
+                if (mi, code) in span:
+                    a, b = span[(mi, code)]
+                elif code == "P06":
+                    a0 = span.get((mi, "P07"), (13, 0))[0] + 1
+                    a, b = a0 + 3, a0
+                else:  # 소재 발주 등 작업일보가 없는 공정: 다음 공정 바로 앞
+                    nxt = next((span[(mi, c)][0] for c in CODES[ti + 1:] if (mi, c) in span), 15)
+                    a, b = nxt + 2, nxt + 1
+                plan[(mi, code)] = (f"pg_temp.demo_wd({a})", f"pg_temp.demo_wd({b})")
+                continue
+            rem = minutes - actual.get((mi, code), 0) if ti == cur else minutes
+            days = max(1, -(-max(rem, 0) // DAY))
+            if ti == cur:
+                first = span[(mi, code)][0] if (mi, code) in span else 0
+                if TARGET[mi] == "yellow":  # 계획보다 하루 밀림: 어제 끝났어야 했음
+                    start, end = f"pg_temp.demo_wd({max(first, 2)})", "pg_temp.demo_wd(1)"
+                else:
+                    start = f"pg_temp.demo_wd({first})" if first else "pg_temp.demo_fwd(0)"
+                    end = f"pg_temp.demo_fwd({cursor + days - 1})"
+            else:
+                start, end = f"pg_temp.demo_fwd({cursor})", f"pg_temp.demo_fwd({cursor + days - 1})"
+            plan[(mi, code)] = (start, end)
+            cursor += days
+        if cur is None or m[0] == 4:
+            continue
+        last = cursor - 1  # 예상 완료 = 마지막 공정 끝
+        due = last + 4 if TARGET[mi] in ("green", "yellow") else max(last - 4, 1)
+        mold_due[mi] = f"pg_temp.demo_fwd({due})"
+    return plan, mold_due
+
+
 def main():
     logs, span = plan_logs()
     print("planned before trim", len(logs))
@@ -141,13 +190,15 @@ def main():
         a, b = span.get(k, (l[2], l[2]))
         span[k] = (max(a, l[2]), min(b, l[2]))
 
+    plan, mold_due = plan_tasks(logs, span)
+
     q = []
     w = q.append
     w("-- ============================================================")
     w("-- DSEM 데모 회사 데이터 (PRD 8.6) — 시연·연습용")
     w("-- 수주 5, 금형 12, 작업일보 300, 발주 20, 변경 15, 매출·수금. 날짜는 실행한 날 기준이다.")
     w("-- ※ 실제 회사 데이터와 섞이지 않도록 '데모금형(주)'라는 별도 회사로 만든다. 다 보면 seed_demo_remove.sql 로 지운다.")
-    w("-- 사용: 아래 v_owner_email 을 본인 로그인 이메일로 바꾸고 실행 → 상단 [회사 전환]에서 '데모금형(주)' 선택.")
+    w("-- 사용: 12번째 줄의 이메일을 DSEM 에 로그인하는 본인 이메일로 바꾸고 실행 → 상단 [회사 전환]에서 '데모금형(주)' 선택.")
     w("-- 이 파일은 scripts/demo/gen_seed_demo.py 가 만든다 (직접 고치지 말 것).")
     w("-- ============================================================")
     w("begin;")
@@ -160,6 +211,11 @@ def main():
     w("create function pg_temp.demo_wd(n int) returns date language sql stable as $$")
     w("  select d::date from generate_series((now() at time zone 'Asia/Seoul')::date - 400, (now() at time zone 'Asia/Seoul')::date, interval '1 day') d")
     w("   where extract(isodow from d) between 1 and 5 order by d desc offset n limit 1")
+    w("$$;")
+    w("-- 오늘(한국 시간)부터 근무일 n일 뒤 (0 = 오늘, 주말이면 다음 월요일)")
+    w("create function pg_temp.demo_fwd(n int) returns date language sql stable as $$")
+    w("  select d::date from generate_series((now() at time zone 'Asia/Seoul')::date, (now() at time zone 'Asia/Seoul')::date + 400, interval '1 day') d")
+    w("   where extract(isodow from d) between 1 and 5 order by d offset n limit 1")
     w("$$;")
     w("create function pg_temp.demo_at(n int, hhmm text) returns timestamptz language sql stable as $$")
     w("  select (pg_temp.demo_wd(n) + hhmm::time) at time zone 'Asia/Seoul'")
@@ -180,7 +236,7 @@ def main():
     w("    insert into public.memberships (company_id, user_id, role, status, approved_by, approved_at) values (c, v_owner, 'admin', 'active', v_owner, now());")
     w("    insert into demo_ref values ('owner', v_owner);")
     w("  else")
-    w("    raise notice '이메일에 맞는 사용자가 없어 관리자 연결 없이 만듭니다';")
+    w("    raise exception '12번째 줄의 이메일(%)로 가입한 사용자가 없습니다. 이메일을 고친 뒤 다시 실행하세요', (select v from demo_opt where k = 'owner_email');")
     w("  end if;")
     w("")
     w("  -- 거래처·작업자·설비·임률")
@@ -211,7 +267,7 @@ def main():
         delivered = "v_today - 12" if cur is None else "null"
         start = f"v_today - {o[4] - 3}"
         w(f"  insert into public.molds (company_id, order_id, mold_no, op_no, die_type, name, manager_user_id, planned_start, due_date, delivered_on, status)"
-          f" values (c, pg_temp.ref('o{oi}'), public.next_number(c, 'DM'), '{op}', '{die}', '{name}', v_owner, {start}, v_today + ({o[5]}), {delivered}, '{status}')"
+          f" values (c, pg_temp.ref('o{oi}'), public.next_number(c, 'DM'), '{op}', '{die}', '{name}', v_owner, {start}, {mold_due.get(mi, f'v_today + ({o[5]})')}, {delivered}, '{status}')"
           f" returning id into v_id; insert into demo_ref values ('m{mi}', v_id);")
         w(f"  insert into public.mold_finance (mold_id, company_id, contract_amount, target_cost) values (v_id, c, {amount}, {int(amount * 0.78)});")
     w("")
@@ -227,11 +283,7 @@ def main():
             else:
                 st = "waiting"
             outs = "true" if code == "P06" else "false"
-            # 계획: 시작~납기를 공정 수로 나눠 차례로
-            total = o[4] - 3 + o[5]
-            ps = -(o[4] - 3) + total * ti // len(PROCS)
-            pe = -(o[4] - 3) + total * (ti + 1) // len(PROCS) - 1
-            pe = max(pe, ps)
+            ps, pe = plan[(mi, code)]
             eq = f"pg_temp.ref('e{es[0]}')" if es else "null"
             asg = f"pg_temp.ref('w{ws[0]}')" if (st == "in_progress" and ws) else "null"
             extra = ""
@@ -242,9 +294,17 @@ def main():
                 extra = f", actual_start = pg_temp.demo_at({n + 3}, '09:00'), actual_end = pg_temp.demo_at({n}, '17:00')"
             w(f"  insert into public.mold_tasks (company_id, mold_id, process_id, seq, equipment_id, assignee_worker_id, planned_start, planned_end, planned_minutes, status, is_outsourced)"
               f" values (c, pg_temp.ref('m{mi}'), (select id from public.processes where company_id = c and code = '{code}'), {(ti + 1) * 10}, {eq}, {asg},"
-              f" v_today + ({ps}), v_today + ({pe}), {minutes}, '{st}', {outs}) returning id into v_id; insert into demo_ref values ('t{mi}_{code}', v_id);")
+              f" {ps}, {pe}, {minutes}, '{st}', {outs}) returning id into v_id; insert into demo_ref values ('t{mi}_{code}', v_id);")
             if extra:
                 w(f"  update public.mold_tasks set {extra[2:]} where id = v_id;")
+    w("  -- 수주 납기 = 그 수주의 금형 납기 중 가장 늦은 날")
+    for oi, o in enumerate(ORDERS):
+        if o[7] == "in_progress" and any(mi in mold_due for mi, m in enumerate(MOLDS) if m[0] == oi):
+            w(f"  update public.orders set due_date = (select max(due_date) from public.molds where order_id = pg_temp.ref('o{oi}')) where id = pg_temp.ref('o{oi}');")
+    w("  -- 납품 금형 기타 비용 (작업일보는 최근 300건만 넣어서 빠진 원가를 채움)")
+    for mi, cat, amt, memo in [(0, "outsourcing", 15_000_000, "외주 정밀 가공"), (0, "other", 7_000_000, "트라이아웃 소재·운송"),
+                               (1, "outsourcing", 13_000_000, "외주 정밀 가공"), (1, "other", 6_000_000, "트라이아웃 소재·운송")]:
+        w(f"  insert into public.cost_adjustments (company_id, mold_id, category, amount, cost_date, memo) values (c, pg_temp.ref('m{mi}'), '{cat}', {amt}, v_today - 14, '{memo}');")
     w("end $$;")
     w("")
     w("-- 작업일보 300건 (같은 사람·설비가 같은 시간에 겹치지 않게 배치됨). 불량 3건은 DB 가 변경 초안을 자동으로 만든다.")
