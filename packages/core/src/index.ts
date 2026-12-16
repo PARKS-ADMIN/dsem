@@ -6,3 +6,4 @@ export * from "./equipment";
 export * from "./ingest";
 export * from "./monitor";
 export * from "./procurement";
+export * from "./changes";

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ConfirmButton } from "@/components/confirm-button";
 import { DueBadge, MoldStatusBadge, OrderStatusBadge, ProgressBar, SignalDot } from "@/components/status";
+import { AuditLink } from "@/components/audit-link";
 import { Alert, Card, CardTitle, PageHeader, buttonClass } from "@/components/ui";
 import { setOrderStatus } from "@/lib/actions/orders";
 import { canEdit, requireMember } from "@/lib/auth";
@@ -42,16 +43,19 @@ export default async function OrderDetailPage({ params, searchParams }: PageProp
         title={`${order.order_no} · ${order.part_name}`}
         description={[order.customer?.name, order.project_name, order.part_no].filter(Boolean).join(" · ")}
         actions={
-          edit && (
-            <>
-              <Link href={`/molds/new?order=${order.id}`} className={buttonClass("secondary")}>
-                {t("orders.addMoldToOrder")}
-              </Link>
-              <Link href={`/orders/${order.id}/edit`} className={buttonClass("primary")}>
-                {t("orders.edit")}
-              </Link>
-            </>
-          )
+          <>
+            <AuditLink table="orders" row={order.id} />
+            {edit && (
+              <>
+                <Link href={`/molds/new?order=${order.id}`} className={buttonClass("secondary")}>
+                  {t("orders.addMoldToOrder")}
+                </Link>
+                <Link href={`/orders/${order.id}/edit`} className={buttonClass("primary")}>
+                  {t("orders.edit")}
+                </Link>
+              </>
+            )}
+          </>
         }
       />
       {sp.saved && (

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Printer } from "lucide-react";
+import { AuditLink } from "@/components/audit-link";
 import { ConfirmButton } from "@/components/confirm-button";
 import { PoForm } from "@/components/procurement/po-form";
 import { PoDueBadge, PoStatusBadge } from "@/components/procurement/po-status";
@@ -51,11 +52,14 @@ export default async function PurchaseOrderPage({ params, searchParams }: PagePr
         title={`${po.po_no} · ${po.supplier.name}`}
         description={t(`enums.poType.${po.type}`)}
         actions={
-          po.status !== "draft" && (
-            <Link href={`/procurement/${po.id}/print`} className={buttonClass("secondary")} target="_blank">
-              <Printer className="h-4 w-4" /> {t("procurement.printPo")}
-            </Link>
-          )
+          <>
+            <AuditLink table="purchase_orders" row={po.id} />
+            {po.status !== "draft" && (
+              <Link href={`/procurement/${po.id}/print`} className={buttonClass("secondary")} target="_blank">
+                <Printer className="h-4 w-4" /> {t("procurement.printPo")}
+              </Link>
+            )}
+          </>
         }
       />
       {done && (

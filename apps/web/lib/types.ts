@@ -145,3 +145,11 @@ export type PoType = "material" | "standard_part" | "outsourcing";
 export type PoStatus = "draft" | "ordered" | "partial" | "received" | "cancelled";
 export const PO_TYPES: PoType[] = ["material", "standard_part", "outsourcing"];
 export const PO_STATUSES: PoStatus[] = ["draft", "ordered", "partial", "received", "cancelled"];
+
+/** M4 2부 변경이력 */
+export type ChangeType = "eo" | "customer_request" | "defect" | "tryout_issue" | "other";
+export type ChangeStatus = "open" | "in_progress" | "done";
+export type ChangeRequester = "customer" | "internal";
+export const CHANGE_TYPES: ChangeType[] = ["eo", "customer_request", "defect", "tryout_issue", "other"];
+export const CHANGE_STATUSES: ChangeStatus[] = ["open", "in_progress", "done"];
+export const CHANGE_REQUESTERS: ChangeRequester[] = ["customer", "internal"];

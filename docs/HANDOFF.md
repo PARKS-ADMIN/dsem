@@ -115,9 +115,14 @@
 - `lib/metrics.ts`: 작업일보 없는 외주 공정의 실적 시작·종료를 지우지 않게 고침.
 - 테스트: `e2e_m4.py`.
 
-## 6-6. 바로 다음 할 일 (M4 2부 변경이력·감사로그)
-- S60 변경이력 목록, S61 변경 등록·상세(설계변경·고객요청·불량·T/O 지적, 청구 대상, 재작업 공정 연결), S62 변경 기록(감사로그) 화면. PRD 7.8, 8.2 change_records, 11장 F6.
-- 그다음 3부: 원가 S70~S72, 임률(F7). 확정한 발주 금액이 재료비·외주가공비가 된다(10장).
+## 6-6. M4 2부(변경이력·감사로그) 완료 2026-12-23
+- SQL: `supabase/migrations/20261222000001_m4_changes.sql` (두 번 실행해도 됨) — `change_records`(D-048), `mold_tasks.change_record_id` 외래키, 작업자 못 봄(RLS), 감사로그, DB 함수 `save_change_record`·`add_rework_task`(D-050), 작업일보 '불량' → 변경 초안 트리거 `work_log_defect_change`(D-049). 테스트 `supabase/tests/m4_changes_test.sql`(★ 금형 납기 12/20 → 12/24 감사로그 확인 포함).
+- 계산: `packages/core/src/changes.ts` — 임률 고르기 `pickRate`(PRD 10.4, 3부 원가에서도 씀), 재작업 실제 시간·원가, 미청구 합계, 상위 3. core 테스트 90개.
+- 화면: `/changes`(S60), `/changes/new`·`/changes/[id]`(S61), `/settings/audit`(S62). 데이터 `lib/data/changes.ts`·`lib/data/audit.ts`, 액션 `lib/actions/changes.ts`, 부품 `components/changes/*`, [변경 기록] 버튼 `components/audit-link.tsx`(금형·수주·발주·변경 상세).
+- 테스트: `e2e_m4b.py`.
+
+## 6-7. 바로 다음 할 일 (M4 3부 원가·임률)
+- 원가 S70~S72, 임률(F7). 확정한 발주 금액이 재료비·외주가공비가 된다(10장). 임률 고르기는 `pickRate` 를 그대로 쓴다.
 - 나중: 메일 서비스(Resend 등) SMTP 연결 → 메일 템플릿을 token_hash 방식으로 교체. TV 모드(S81)는 현장 TV 계획이 생기면.
 
 ## 7. 제품 오너에게 나중에 받아야 할 것 (PRD 16.2)

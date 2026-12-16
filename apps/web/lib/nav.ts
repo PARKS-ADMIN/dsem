@@ -37,7 +37,7 @@ export const NAV_ITEMS: NavItem[] = [
   { key: "dispatch", href: "/dispatch", roles: ["admin", "manager"] },
   { key: "workLogs", href: "/work-logs", roles: OFFICE },
   { key: "procurement", href: "/procurement", roles: OFFICE },
-  { key: "changes", href: "/changes", roles: ALL, milestone: "M4" },
+  { key: "changes", href: "/changes", roles: OFFICE },
   { key: "costs", href: "/costs", roles: OFFICE, milestone: "M4" },
   { key: "monitor", href: "/monitor", roles: ALL },
   { key: "equipment", href: "/equipment", roles: ALL },
