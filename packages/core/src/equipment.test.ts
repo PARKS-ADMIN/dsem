@@ -99,7 +99,7 @@ describe("지금 상태 (S50)", () => {
   it("비가동 등록 > API > 작업일보 > 근무시간", () => {
     expect(equipmentState({ ...base, openDowntime: true, openLogs: [{ paused: false }] })).toEqual({ state: "stopped", source: "manual" });
     expect(equipmentState({ ...base, api: { event: "STOP", at: at("09:50") }, openLogs: [{ paused: false }] })).toEqual({ state: "stopped", source: "api" });
-    expect(equipmentState({ ...base, api: { event: "RUN", at: at("08:00") }, openLogs: [{ paused: true }] })).toEqual({ state: "idle", source: "work_log" });
+    expect(equipmentState({ ...base, api: { event: "RUN", at: at("21:00", "2026-12-15") - 3_600_000 }, openLogs: [{ paused: true }] })).toEqual({ state: "idle", source: "work_log" });
     expect(equipmentState({ ...base, openLogs: [{ paused: true }, { paused: false }] })).toEqual({ state: "running", source: "work_log" });
     expect(equipmentState(base)).toEqual({ state: "idle", source: null });
     expect(equipmentState({ ...base, nowMs: at("20:00") })).toEqual({ state: "off", source: null });

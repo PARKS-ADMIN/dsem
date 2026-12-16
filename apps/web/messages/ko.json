@@ -246,7 +246,8 @@
     "lastAdmin": "마지막 관리자는 바꿀 수 없습니다.",
     "partners": "거래처",
     "templatesFull": "공정 템플릿",
-    "kiosk": "현장 단말"
+    "kiosk": "현장 단말",
+    "apiKeys": "설비 연동 API 키"
   },
   "notifications": {
     "title": "알림",
@@ -943,7 +944,7 @@
     },
     "running": "진행 중",
     "link": "연동",
-    "linkNone": "아직 받은 신호가 없습니다. 설비에서 자동으로 신호를 보내려면 이 연동 코드를 수집 장치에 넣습니다. (연결 방법은 다음 단계에서 엽니다)",
+    "linkNone": "아직 받은 신호가 없습니다. 설비가 자동으로 신호를 보내게 하려면 설정 → 설비 연동 API 키에서 키를 만들고, 이 연동 코드와 함께 수집 장치 업체에 알려 주세요.",
     "linkLast": "마지막 수신: {time}",
     "linkRecent": "최근 수신 신호 10건",
     "eventCol": {
@@ -975,5 +976,77 @@
       "end": "비가동 끝",
       "timeRange": "시작 시각은 최근 7일 안, 지금보다 앞이어야 합니다."
     }
+  },
+  "apiKeys": {
+    "title": "설비 연동 API 키",
+    "help": "나중에 CNC·PLC 수집 장치가 DSEM 에 '가동·정지' 신호를 보낼 때 쓰는 열쇠입니다. 수집 장치를 설치하는 업체에 이 키와 설비 연동 코드를 알려 주면 됩니다.",
+    "new": "새 키 만들기",
+    "name": "키 이름",
+    "namePlaceholder": "예: 2공장 수집기",
+    "nameRequired": "키 이름을 적어 주세요.",
+    "create": "키 만들기",
+    "created": "'{name}' 키를 만들었습니다.",
+    "showOnce": "이 키는 지금 한 번만 보입니다. 복사해서 수집 장치 업체에 안전하게 전달하세요. 잃어버리면 폐기하고 새로 만듭니다.",
+    "list": "키 목록",
+    "none": "만든 키가 없습니다.",
+    "createdAt": "만든 날",
+    "lastUsed": "마지막 사용",
+    "never": "없음",
+    "revoke": "폐기",
+    "revoked": "폐기됨",
+    "revokeConfirm": "'{name}' 키를 폐기할까요? 이 키를 쓰는 수집 장치는 더 이상 신호를 보낼 수 없습니다.",
+    "guide": "연결 방법 (수집 장치 업체용)",
+    "step1": "위에서 키를 만들어 복사합니다.",
+    "step2": "아래 주소로 신호를 보내게 합니다. 헤더 x-api-key 에 키를 넣습니다.",
+    "step3": "설비가 돌기 시작하면 RUN, 멈추면 STOP 처럼 상태가 바뀔 때마다 보냅니다. 설비 현황 화면에 몇 초 안에 반영됩니다.",
+    "address": "보내는 주소",
+    "example": "보내는 예",
+    "events": "event 값: RUN(가동) · IDLE(대기) · STOP(정지) · ALARM(알람, value=알람코드) · COUNT(카운트, value=수량). 한 번에 최대 100개 배열, 분당 600회까지.",
+    "codes": "설비 연동 코드"
+  },
+  "monitor": {
+    "description": "진행 중인 금형, 지금 일하는 사람, 설비 상태를 한 화면에서 봅니다. 3초마다 자동으로 새로 그립니다.",
+    "kpi": {
+      "inProgress": "진행 중 금형",
+      "dueThisWeek": "이번 주 납기",
+      "late": "지연",
+      "workingPeople": "지금 작업 중",
+      "avgUtilization": "오늘 평균 가동률"
+    },
+    "unitMold": "{n}개",
+    "unitPeople": "{n}명",
+    "holiday": "쉬는 날",
+    "board": "금형 진척 보드",
+    "boardHelp": "행 = 진행 중 금형(납기 빠른 순), 칸 = 공정 단계. 행을 누르면 금형 화면으로 갑니다.",
+    "mold": "금형",
+    "progress": "진척",
+    "due": "납기",
+    "noDue": "납기 없음",
+    "stage": {
+      "design": "설계",
+      "material": "소재",
+      "machining": "가공",
+      "heat_treat": "열처리",
+      "assembly": "조립",
+      "tryout": "T/O",
+      "rework": "수정",
+      "inspection": "검사",
+      "delivery": "납품"
+    },
+    "cell": {
+      "done": "완료",
+      "late": "지연",
+      "active": "진행",
+      "waiting": "대기",
+      "none": "공정 없음"
+    },
+    "legend": "칸 색",
+    "emptyMolds": "진행 중인 금형이 없습니다.",
+    "working": "지금 작업 중",
+    "workingEmpty": "지금 작업 중인 사람이 없습니다.",
+    "noEquipment": "설비 지정 없음",
+    "paused": "일시정지",
+    "equipmentStrip": "설비 상태",
+    "equipmentEmpty": "등록된 설비가 없습니다."
   }
 }

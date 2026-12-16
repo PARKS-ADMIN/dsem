@@ -100,10 +100,16 @@
 - 테스트: `e2e_m3.py` (폰으로 시작 → PC 현황 5초 안 '가동' 확인).
 - 운영 데이터: 제품 오너가 주간 업무보고 엑셀(금형 35건)·회사소개서 설비 15대를 SQL Editor 로 넣었다. 와이어컷·방전·연삭 공정은 회사에서 하지 않아 '사용 안 함'(P08~P10).
 
-## 6-4. 바로 다음 할 일 (M3 2부)
-- 설정 → API 키 발급·폐기 화면(S100 일부), 설비 수신 API `POST /api/v1/equipment/events`(401·422·429·202, 100개 배열), 수신하면 `equipment.status` 갱신.
-- 모니터링 S80 `/monitor`: KPI, 금형 진척 보드(공정 단계 색칸), 지금 작업 중, 설비 상태 줄, 3초 자동 갱신. TV 모드는 미룸(D-039).
-- 나중: 메일 서비스(Resend 등) SMTP 연결 → 메일 템플릿을 token_hash 방식으로 교체.
+## 6-4. M3 2부(API 키·수신 API·모니터링) 완료 2026-12-21 — M3 끝
+- 새 SQL 없음(1부 SQL 에 표가 이미 있다).
+- API 키: `lib/api-keys.ts`(만들기·해시), `lib/actions/api-keys.ts`, 화면 `/settings/api-keys`(관리자만, D-040).
+- 수신 API: `app/api/v1/equipment/events/route.ts` — 401(키 없음·틀림·폐기) / 400(JSON·형식) / 422(없는 설비 코드) / 429(분당 600회) / 202. 본문 검사는 `packages/core/src/ingest.ts`(D-041). 받으면 `equipment_events` 에 쌓고 `equipment.status`(source='api') 갱신. 수신 신호는 12시간 동안 유효(D-035).
+- 모니터링 S80 `/monitor`: 조회 `lib/data/monitor.ts`, 칸 색 `packages/core/src/monitor.ts`(D-042). TV 모드는 미룸(D-039).
+- 테스트: `e2e_m3b.py` (모니터링 2.4초 반영, 키 발급·해시 저장, 401·400·422·202·429, 폐기 후 401). core 테스트 78개.
+
+## 6-5. 바로 다음 할 일 (M4 조달·변경·원가)
+- PRD 15장 M4 범위부터 확인하고 시작.
+- 나중: 메일 서비스(Resend 등) SMTP 연결 → 메일 템플릿을 token_hash 방식으로 교체. TV 모드(S81)는 현장 TV 계획이 생기면.
 
 ## 7. 제품 오너에게 나중에 받아야 할 것 (PRD 16.2)
 - 실제 공정 목록과 공정별 표준시간(현재 예시 8시간), 설비 목록·시간당 임률
