@@ -190,6 +190,8 @@ export interface BoardCard {
   source: StateSource | null;
   stopReason: string | null;
   stopSince: string | null;
+  /** 정지 상태가 시작된 때 (수동 비가동 또는 설비 신호) */
+  stoppedSince: string | null;
   jobs: CurrentJob[];
   runMinutes: number;
   utilization: number | null;
@@ -256,6 +258,7 @@ export async function getEquipmentBoard(companyId: string, cal: WorkCalendar, no
       source: st.source,
       stopReason: stop ? (reasons.get(stop.reason_id) ?? null) : null,
       stopSince: stop?.started_at ?? null,
+      stoppedSince: st.state !== "stopped" ? null : (stop?.started_at ?? (st.source === "api" ? e.status_changed_at : null)),
       jobs,
       runMinutes: run.minutes,
       utilization: utilizationPct(run.minutes, load),

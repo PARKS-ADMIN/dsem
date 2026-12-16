@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Button, Card, PageHeader, cx } from "@/components/ui";
 import { markAllNotificationsRead } from "@/lib/actions/settings";
 import { requireMember } from "@/lib/auth";
@@ -44,8 +43,9 @@ export default async function NotificationsPage() {
           <ul className="divide-y divide-slate-100">
             {items.map((n) => (
               <li key={n.id as string}>
-                <Link
-                  href={(n.link as string) || "/"}
+                <a
+                  href={`/notifications/open/${n.id as string}`}
+                  data-testid="notification-item"
                   className={cx("flex items-start gap-3 px-5 py-4 hover:bg-slate-50", !n.read_at && "bg-brand-50/60")}
                 >
                   {!n.read_at && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-brand-600" aria-label="안 읽음" />}
@@ -54,7 +54,7 @@ export default async function NotificationsPage() {
                     {n.body && <span className="block text-sm text-slate-600">{n.body as string}</span>}
                   </span>
                   <span className="text-sm text-slate-500 num">{fmt(n.created_at as string)}</span>
-                </Link>
+                </a>
               </li>
             ))}
           </ul>

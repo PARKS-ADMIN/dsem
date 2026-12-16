@@ -44,6 +44,7 @@ Claude Code 가 이 저장소에서 작업할 때 가장 먼저 읽는 파일이
 - 발주 저장·확정·입고·취소는 DB 함수로만(`save_purchase_order` 등, 실패하면 전부 취소). 외주 공정 '완료'는 입고 함수가 바꾸고, 그 뒤 반환된 금형에 `recalcMolds()` (D-045).
 - 인쇄 화면은 `app/(print)/` 그룹(메뉴 없음). A4 모양은 `globals.css` 의 `.a4-page`, `.print-table`.
 - AI 검색 도구(`lib/ai/tools.ts`)는 조회 함수만 부른다 — 쓰기·SQL 만들기 금지. 날짜·조건 칩·열기 주소는 코드가 만들고 AI 는 기간 낱말만 고른다(D-066). 작업자의 금액 도구 호출은 실행하지 않고 '권한 없음'(D-068).
+- 시간이 지나서 생기는 알림은 크론이 아니라 레이아웃의 `after(() => refreshNotifications())` 가 회사별 5분에 한 번 만든다. 새 알림은 `@mes/core` notifications 에 판단을, ko.json `notifications.kind.*` 에 문구를 넣고 `ref_key` 로 중복을 막는다(D-072).
 - zod 로 숫자 칸을 받을 때 빈칸 `""` 을 `z.coerce.number()` 에 넣으면 0 이 된다. 빈칸 의미가 있으면 `z.union([z.literal(""), z.number()])`. (D-006)
 
 ## 명령어
@@ -66,11 +67,12 @@ python3 scripts/local-stack/e2e_m4c.py       # M4 원가·임률 (e2e_m4b 다음
 python3 scripts/local-stack/e2e_m5.py        # M5 매출·수금·미수·붙여넣기 (e2e_m4c 다음에)
 python3 scripts/local-stack/e2e_m5b.py       # M5 경영 리포트·PDF·엑셀 (e2e_m5 다음에)
 python3 scripts/local-stack/e2e_m6.py        # M6 AI 검색 (e2e_m5b 다음에, 웹 서버를 ANTHROPIC_BASE_URL=http://127.0.0.1:8765 ANTHROPIC_API_KEY=test-key 로 켤 것)
+python3 scripts/local-stack/e2e_m7.py        # M7 알림·전체 데이터 내려받기 (e2e_m6 다음에)
 bash scripts/local-stack/reset.sh            # 테스트 데이터 비우기
 ```
 - 로컬 스택 주의: 예전 프로세스가 같은 포트(9999 등)를 잡고 있으면 이상한 오류가 난다. `pgrep -af auth` 로 확인 후 정리.
 - 새 마이그레이션은 `supabase/migrations/YYYYMMDDHHMMSS_이름.sql` 로 추가하고, `supabase/tests/` 에 RLS 테스트를 같이 쓴다.
 
 ## 일하는 순서
-- 마일스톤 순서(PRD 15장): M0(완료) → M1 수주·금형(완료) → M2 공정·작업일보(완료) → M3 설비·모니터링(완료) → M4 조달·변경·원가(완료) → M5 매출·리포트(완료) → **M6 AI 검색**(1부 검색 창·도구 완료, 2부 진짜 Claude 연결) → M7 마무리.
+- 마일스톤 순서(PRD 15장): M0(완료) → M1 수주·금형(완료) → M2 공정·작업일보(완료) → M3 설비·모니터링(완료) → M4 조달·변경·원가(완료) → M5 매출·리포트(완료) → M6 AI 검색(1부 완료, 2부 진짜 Claude 연결은 대표 결정으로 보류 D-071) → **M7 마무리**(1부 알림·내려받기 완료, 2부 PWA·새 버전 배너·데모 데이터, 3부 E2E 전체·완료 기준).
 - 각 마일스톤 끝: PRD 11장 완료 기준 체크 → 단위·RLS·E2E 테스트 → 스크린샷으로 화면 확인 → `README.md` 화면 표와 `lib/nav.ts` 의 `milestone` 표시 갱신.

@@ -11,3 +11,4 @@ export * from "./costs";
 export * from "./sales";
 export * from "./report";
 export * from "./ai";
+export * from "./notifications";

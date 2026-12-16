@@ -147,10 +147,25 @@
 - 화면: `components/ai/search-panel.tsx`(상단 검색창·Ctrl+K). 금형 목록에 납기 기간·신호등 조건(D-070).
 - 테스트: `e2e_m6.py` — 가짜 Claude 서버(127.0.0.1:8765)를 띄우므로 웹 서버를 `ANTHROPIC_BASE_URL=http://127.0.0.1:8765 ANTHROPIC_API_KEY=test-key pnpm start` 로 켠다.
 
-## 6-11. 바로 다음 할 일 (M6 2부 진짜 Claude 연결)
-- 대표가 Claude Console 에서 API 키를 만들어 Vercel 환경변수 `ANTHROPIC_API_KEY` 에 넣는다(채팅에 붙여 넣지 않게). 필요하면 `AI_MODEL`.
-- `pnpm test:ai`: PRD 9.4 테스트 질문 20개를 진짜 모델로 돌려 기대 도구·조건과 비교(18개 이상 통과). 평균 5초 확인. 시스템 프롬프트·도구 설명 다듬기.
-- 나중: 메일 서비스(Resend 등) SMTP 연결 → 메일 템플릿을 token_hash 방식으로 교체. TV 모드(S81)는 현장 TV 계획이 생기면. 수주 첨부(고객 발주서).
+## 6-11. M6 2부(진짜 Claude 연결) — 보류 (D-071)
+- 대표가 유료 충전을 아직 원하지 않음. 할 때: 대표가 Claude Console 에서 API 키를 만들어 Vercel 환경변수 `ANTHROPIC_API_KEY` 에 넣는다(채팅에 붙여 넣지 않게). 필요하면 `AI_MODEL`.
+- `pnpm test:ai`: PRD 9.4 테스트 질문 20개를 진짜 모델로 돌려 기대 도구·조건과 비교(18개 이상 통과). 평균 5초 확인.
+
+## 6-12. 운영 DB 정리 2026-12-28
+- 대표의 Supabase 에는 4(M2 현장)·7·8·9·10번 SQL 이 빠져 있었다. 한 번에 넣는 파일로 적용 완료 → 10개 모두 있음 확인.
+- 점검 SQL(어느 단계까지 들어갔나): 표 이름 존재 여부로 확인한다(`to_regclass('public.ai_queries')` 등).
+
+## 6-13. M7 1부(알림·전체 데이터 내려받기) 완료 2026-12-28
+- SQL: `supabase/migrations/20261227000001_m7_notifications.sql` (두 번 실행해도 됨) — `notifications.ref_key`(중복 방지), `companies.notified_at`(5분 점검), 고객 변경요청 즉시 알림 트리거, 발주 납기 알림 함수 교체. 테스트 `m7_notifications_test.sql`.
+- 계산: `packages/core/src/notifications.ts`(무엇을 알릴지). 서버: `lib/notify.ts`(레이아웃에서 `after()`), `app/(app)/notifications/open/[id]/route.ts`. 화면: `components/notification-bell.tsx`. 결정 D-071~D-074.
+- 내려받기: `app/(app)/settings/export/route.ts` + `lib/zip.ts`.
+- 테스트: `e2e_m7.py`(e2e_m6 다음).
+
+## 6-14. 바로 다음 할 일 (M7 2부)
+- PWA: manifest·아이콘·홈 화면 설치·전체 화면, 서비스 워커는 최소(오프라인 큐는 이미 IndexedDB).
+- 새 버전 배너: 배포 번호를 주기적으로 확인 → "새 버전이 있습니다 [새로고침]". 오프라인 배너 확인.
+- 데모 데이터 `supabase/seed_demo.sql`(PRD 8.6: 수주 5, 금형 12, 작업일보 300, 발주 20, 변경 15) — 운영 DB 에는 넣지 않는다.
+- 그다음 M7 3부: E2E 전체 정리, PRD 11장 완료 기준 체크, 실제 작업자 태블릿 하루 사용 안내.
 
 ## 7. 제품 오너에게 나중에 받아야 할 것 (PRD 16.2)
 - 실제 공정 목록과 공정별 표준시간(현재 예시 8시간), 설비 목록·시간당 임률

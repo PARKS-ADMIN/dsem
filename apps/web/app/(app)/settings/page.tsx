@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, ChevronRight, Coins, Gauge, Handshake, History, KeyRound, ListChecks, PlugZap, Tablet, Users } from "lucide-react";
+import { Building2, ChevronRight, Coins, Download, Gauge, Handshake, History, KeyRound, ListChecks, PlugZap, Tablet, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { t } from "@/lib/i18n";
@@ -37,6 +37,21 @@ export default async function SettingsPage() {
           </li>
         ))}
       </ul>
+      {ctx.role === "admin" && (
+        <section className="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="text-[17px] font-bold">{t("settings.export.title")}</h2>
+          <p className="mt-1 text-[15px] text-slate-600">{t("settings.export.desc")}</p>
+          <a
+            href="/settings/export"
+            download
+            data-testid="export-all"
+            className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-lg bg-brand-600 px-4 text-[15px] font-semibold text-white hover:bg-brand-700"
+          >
+            <Download className="h-5 w-5" aria-hidden />
+            {t("settings.export.button")}
+          </a>
+        </section>
+      )}
     </>
   );
 }

@@ -249,12 +249,38 @@
     "templatesFull": "공정 템플릿",
     "kiosk": "현장 단말",
     "apiKeys": "설비 연동 API 키",
-    "rates": "임률 (시간당 인건비·설비비)"
+    "rates": "임률 (시간당 인건비·설비비)",
+    "export": {
+      "title": "데이터 내려받기",
+      "desc": "회사의 모든 데이터를 표마다 엑셀(CSV) 파일로 묶어 zip 한 개로 내려받습니다. 백업용으로 한 달에 한 번 받아 두면 좋습니다. 비밀번호·키 같은 값은 빠집니다.",
+      "button": "전체 데이터 내려받기",
+      "readme": "DSEM 전체 데이터 ({date})\r\n표마다 CSV 파일 한 개씩, 모두 {n}개입니다. 엑셀에서 바로 열립니다.\r\n비밀번호·PIN·API 키·단말 토큰 값은 보안을 위해 넣지 않았습니다.\r\n"
+    }
   },
   "notifications": {
     "title": "알림",
     "empty": "알림이 없습니다.",
-    "markAll": "모두 읽음"
+    "markAll": "모두 읽음",
+    "all": "전체 보기",
+    "unreadAria": "알림 (안 읽은 것 {n}개)",
+    "kind": {
+      "mold_due_soon": {
+        "title": "납기 임박 {moldNo}",
+        "body": "납기 {due} · 진척 {progress}% (90% 미만)"
+      },
+      "mold_late": {
+        "title": "금형 지연 {moldNo}",
+        "body": "납기 {due} · 예상 완료 {expected}"
+      },
+      "log_open": {
+        "title": "작업 종료 누락 · {worker}",
+        "body": "{day} 시작한 {moldNo} 작업이 아직 끝나지 않았습니다"
+      },
+      "equipment_stop": {
+        "title": "설비 정지 {minutes}분 · {name}",
+        "body": "30분 넘게 멈춰 있습니다"
+      }
+    }
   },
   "setup": {
     "title": "Supabase 연결이 필요합니다",

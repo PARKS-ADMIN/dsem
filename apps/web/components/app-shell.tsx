@@ -1,7 +1,6 @@
 "use client";
 import { AiSearch } from "@/components/ai/search-panel";
 import {
-  Bell,
   Boxes,
   CalendarRange,
   ClipboardList,
@@ -23,6 +22,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Logo } from "@/components/logo";
+import { NotificationBell, type BellItem } from "@/components/notification-bell";
 import { cx } from "@/components/ui";
 import type { NavIcon } from "@/lib/nav";
 
@@ -62,6 +62,9 @@ export interface ShellProps {
   userName: string;
   roleLabel: string;
   unread: number;
+  bellItems: BellItem[];
+  bellLabels: { title: string; empty: string; markAll: string; all: string; unreadAria: string };
+  markAllAction: () => Promise<void>;
   searchPlaceholder: string;
   aiExamples: string[];
   logoutLabel: string;
@@ -176,14 +179,7 @@ export function AppShell(props: ShellProps) {
           </div>
 
           <div className="flex items-center gap-1">
-            <Link href="/notifications" className="relative rounded-lg p-2.5 hover:bg-slate-100" aria-label={`알림 ${props.unread}개`}>
-              <Bell className="h-5 w-5" />
-              {props.unread > 0 && (
-                <span className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-bad px-1 text-[11px] font-bold text-white">
-                  {props.unread > 99 ? "99+" : props.unread}
-                </span>
-              )}
-            </Link>
+            <NotificationBell unread={props.unread} items={props.bellItems} labels={props.bellLabels} markAllAction={props.markAllAction} />
             <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold leading-tight">{props.userName}</p>
               <p className="text-xs text-slate-500">{props.roleLabel}</p>
