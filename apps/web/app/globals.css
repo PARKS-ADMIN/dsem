@@ -52,6 +52,16 @@ body {
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
   break-after: page;
 }
+.a4-page.a4-landscape {
+  width: 297mm;
+  min-height: 210mm;
+  padding: 8mm;
+}
+/* 리포트 인쇄: 막대 색이 빠지지 않게 */
+.report-print * {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
 .print-table {
   width: 100%;
   border-collapse: collapse;
@@ -68,7 +78,8 @@ body {
   font-weight: 700;
 }
 @media print {
-  .a4-page {
+  .a4-page,
+  .a4-page.a4-landscape {
     width: auto;
     min-height: 0;
     margin: 0;

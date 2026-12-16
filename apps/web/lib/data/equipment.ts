@@ -425,3 +425,51 @@ export async function getDowntimeReasons(companyId: string) {
   const { data } = await createAdminClient().from("downtime_reasons").select("id,name").eq("company_id", companyId).eq("active", true).order("sort");
   return (data ?? []) as { id: string; name: string }[];
 }
+
+/* ═════════════ S90 경영자 리포트: 기간 가동률 ═════════════ */
+
+export interface UtilizationRow {
+  id: string;
+  code: string;
+  name: string;
+  run: number;
+  load: number;
+  pct: number | null;
+}
+
+/**
+ * 기간 [from, to] (서울 날짜, 끝 포함) 설비별 시간가동률 (PRD 10.5). 오늘 이후 날짜는 빼고 센다.
+ * 회사 평균은 Σ가동 ÷ Σ부하 (설비마다 근무일이 같으므로 단순 평균과 거의 같다).
+ */
+export async function getUtilization(companyId: string, cal: WorkCalendar, from: string, to: string, nowMs = Date.now()): Promise<{ rows: UtilizationRow[]; avg: number | null }> {
+  const today = toKstDate(new Date(nowMs));
+  const last = to < today ? to : today;
+  if (last < from) return { rows: [], avg: null };
+  const db = createAdminClient();
+  const a = dayRange(from).start;
+  const b = dayRange(last).end;
+  const end = Math.min(nowMs, b);
+  const [{ data: eqs }, { logs, pauses }, events] = await Promise.all([
+    db.from("equipment").select("id,code,name").eq("company_id", companyId).eq("active", true).order("code"),
+    logsTouching(db, companyId, a, b),
+    eventsIn(db, companyId, a, b),
+  ]);
+  const logRunBy = intervalsByEquipment(logs, pauses, nowMs);
+  const rows: UtilizationRow[] = [];
+  for (const e of (eqs ?? []) as { id: string; code: string; name: string }[]) {
+    const evs = events.filter((x) => x.equipmentId === e.id);
+    const evRun = eventRunIntervals(evs, null, a, end);
+    const eventDays = new Set(evs.map((x) => toKstDate(new Date(x.at))));
+    const logRun = logRunBy.get(e.id) ?? [];
+    let run = 0;
+    let load = 0;
+    for (let d = from; d <= last; d = addDays(d, 1)) {
+      run += runMinutesOnDay(d, { logs: logRun, events: evRun, hasEvents: eventDays.has(d) }, cal).minutes;
+      load += loadMinutes(d, cal);
+    }
+    rows.push({ id: e.id, code: e.code, name: e.name, run, load, pct: utilizationPct(run, load) });
+  }
+  const runSum = rows.reduce((s, r) => s + r.run, 0);
+  const loadSum = rows.reduce((s, r) => s + r.load, 0);
+  return { rows, avg: utilizationPct(runSum, loadSum) };
+}

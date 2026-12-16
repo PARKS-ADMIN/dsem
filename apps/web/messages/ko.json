@@ -1657,5 +1657,101 @@
     "allocTo": "배분",
     "unallocatedCol": "선수금",
     "salesRate": "수주금액의 {pct}%"
+  },
+  "report": {
+    "title": "경영자 리포트",
+    "description": "매출·수주·납기·가동률·원가를 한 화면에서 봅니다. 숫자나 그림을 누르면 근거 화면으로 갑니다.",
+    "period": "기간",
+    "from": "시작일",
+    "to": "종료일",
+    "apply": "보기",
+    "pdf": "PDF 저장",
+    "printedOn": "출력일 {date}",
+    "periods": {
+      "month": "이번 달",
+      "last_month": "지난달",
+      "quarter": "이번 분기",
+      "year": "올해",
+      "custom": "직접 선택"
+    },
+    "label": {
+      "month": "{y}년 {m}월",
+      "quarter": "{y}년 {q}분기",
+      "year": "{y}년"
+    },
+    "prev": {
+      "month": "전월",
+      "quarter": "전 분기",
+      "year": "전년",
+      "custom": "직전 기간",
+      "yoy": "전년 동기"
+    },
+    "noCompare": "{label} 비교 없음",
+    "nowBasis": "오늘 기준",
+    "evidence": "근거 보기",
+    "noData": "이 기간에 자료가 없습니다.",
+    "moreCustomers": "그 밖 {n}곳",
+    "profitTop": "이익 상위 5",
+    "profitBottom": "이익 하위 5",
+    "overtime": "잔업 포함",
+    "summary": "요약",
+    "kpi": {
+      "sales": "매출액",
+      "orders": "수주액",
+      "backlog": "수주잔고",
+      "receivable": "미수금",
+      "molds": "진행 / 지연 금형",
+      "moldsSub": "진행 중 금형 수 / 그중 지연(빨강)",
+      "delivery": "납기준수율",
+      "deliverySub": "기간 내 출고 {n}건 중 {on}건 납기 안",
+      "util": "평균 설비가동률",
+      "costRatio": "평균 원가율",
+      "costSub": "기간 내 출고 금형 {n}건 기준"
+    },
+    "chart": {
+      "monthly": "월별 매출·수주 추이 (12개월)",
+      "customers": "고객사별 매출 비중",
+      "profit": "금형별 예상 손익 (상위·하위 5)",
+      "util": "설비별 가동률",
+      "changes": "변경·불량 유형 추이 (6개월)"
+    },
+    "warn": {
+      "title": "확인이 필요한 것",
+      "overCost": "원가가 계약금액을 넘은 금형 {n}건:",
+      "overdue": "60일 넘은 미수금 {n}곳:",
+      "overdueItem": "{name} {amount}원({days}일)",
+      "unbilled": "아직 청구하지 않은 추가비용 {amount}원 ({n}건)"
+    },
+    "sum": {
+      "sales": "{period} 매출은 {amount}원",
+      "vs": "({label} 대비 {pct})",
+      "orders": "수주 {orders}원, 수주잔고 {backlog}원, 미수금 {receivable}원입니다.",
+      "noLate": "납기가 늦어지는 금형은 없습니다.",
+      "lateItem": "{no}(납기 {due})",
+      "late": "지연 금형 {n}건: {list}",
+      "more": "외 {n}건",
+      "unbilled": "청구하지 않은 추가비용이 {amount}원({n}건) 있습니다.",
+      "lowUtil": "가동률이 가장 낮은 설비는 {name}({pct}%)입니다."
+    },
+    "csv": {
+      "kpi": "핵심 지표",
+      "item": "항목",
+      "cur": "이번 기간",
+      "prev": "비교 기간",
+      "vsPrev": "증감(%)",
+      "yoy": "전년 동기",
+      "vsYoy": "전년 대비(%)",
+      "inProgress": "진행 금형",
+      "late": "지연 금형",
+      "month": "월",
+      "share": "비중(%)",
+      "contract": "계약금액",
+      "forecast": "예상 원가",
+      "profit": "예상 손익",
+      "equipment": "설비",
+      "runH": "가동(시간)",
+      "loadH": "부하(시간)",
+      "total": "합계"
+    }
   }
 }

@@ -133,8 +133,15 @@
 - 화면: `/sales`(S23 탭 5개), `/sales/new`(S24), `/sales/payments/new`(S25), `/sales/export`(CSV), `/orders/paste`(붙여넣기). S20 목록에 매출액·미수금, S22 상세에 매출·수금 내역·변경·청구 대상. 데이터 `lib/data/sales.ts`, 액션 `lib/actions/sales.ts`, 부품 `components/sales/*`, `components/orders/paste-import.tsx`. 메뉴 '수주·매출'이 `/sales` 에서도 강조(`nav.ts` 의 `also`).
 - 테스트: `e2e_m5.py`.
 
-## 6-9. 바로 다음 할 일 (M5 2부 경영자 리포트)
-- S90 `/report`: KPI 8개·차트 5개·요약 문장·경고 박스·PDF(A4 가로 2쪽)·엑셀. 매출·미수는 `lib/data/sales.ts` + `@mes/core` sales, 미청구 합계는 `getUnbilled()`(D-051), 원가는 `listCosts()`, 가동률은 설비 계산을 그대로 쓴다.
+## 6-9. M5 2부(경영 리포트) 완료 2026-12-26 — M5 끝
+- SQL 없음(새 테이블 없음).
+- 계산: `packages/core/src/report.ts` — 기간(이번 달·지난달·이번 분기·올해·직접 선택), 전기·전년 동기, 증감률, 납기준수율, 평균 원가율, 손익 상위·하위. core 테스트 120개.
+- 데이터: `lib/data/report.ts`(`getReport`, D-062), 설비 기간 가동률 `getUtilization`(`lib/data/equipment.ts`, D-063). 요약 문장 `lib/report-summary.ts`, 주소 조건 `lib/report-filters.ts`.
+- 화면: `/report`(S90), `/report/print`(A4 가로 2장, 브라우저 'PDF로 저장'), `/report/export`(CSV). 부품 `components/report/*`. 근거 링크 규칙 D-064.
+- 테스트: `e2e_m5b.py`(경영진 보기 전용 포함 — 실행 중 manager 를 잠깐 executive 로 바꿨다 되돌림).
+
+## 6-10. 바로 다음 할 일 (M6 AI 검색)
+- PRD 9장: 읽기 전용 조회 도구만(AI 가 SQL 을 만들지 않음). Anthropic API 키는 Vercel 환경변수에만.
 - 나중: 메일 서비스(Resend 등) SMTP 연결 → 메일 템플릿을 token_hash 방식으로 교체. TV 모드(S81)는 현장 TV 계획이 생기면. 수주 첨부(고객 발주서).
 
 ## 7. 제품 오너에게 나중에 받아야 할 것 (PRD 16.2)
