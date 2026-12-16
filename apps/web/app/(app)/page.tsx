@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Alert, Card, CardTitle, PageHeader, buttonClass } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
+import { countOverduePurchaseOrders, notifyOverduePurchaseOrders } from "@/lib/data/procurement";
+import { kstToday } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,7 +21,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const cid = ctx.company.id;
   const isAdmin = ctx.role === "admin";
 
-  const [equipment, workers, members, pending] = await Promise.all([
+  if (ctx.role !== "worker") await notifyOverduePurchaseOrders(cid);
+  const [equipment, workers, members, pending, overduePo] = await Promise.all([
     supabase.from("equipment").select("id", { count: "exact", head: true }).eq("company_id", cid).eq("active", true),
     supabase.from("workers").select("id", { count: "exact", head: true }).eq("company_id", cid).eq("active", true),
     isAdmin
@@ -28,6 +31,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     isAdmin
       ? supabase.from("memberships").select("id", { count: "exact", head: true }).eq("company_id", cid).eq("status", "pending")
       : Promise.resolve({ count: null }),
+    ctx.role === "worker" ? Promise.resolve(0) : countOverduePurchaseOrders(cid, kstToday()),
   ]);
 
   return (
@@ -44,6 +48,20 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
+          <Card>
+            <CardTitle
+              action={
+                <Link href="/procurement" className={buttonClass("secondary")}>
+                  {t("nav.procurement")}
+                </Link>
+              }
+            >
+              {t("home.overduePo")}
+            </CardTitle>
+            <p className={`text-4xl font-extrabold num ${overduePo > 0 ? "text-bad" : "text-brand-900"}`} data-testid="home-overdue-po">
+              {t("common.count", { n: overduePo })}
+            </p>
+          </Card>
           {isAdmin && (
             <Card>
               <CardTitle

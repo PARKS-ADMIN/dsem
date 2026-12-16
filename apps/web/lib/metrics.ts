@@ -44,9 +44,12 @@ export async function recalcMolds(companyId: string, moldIds: string[]): Promise
   const taskUpdates: PromiseLike<unknown>[] = [];
   for (const t of tasks ?? []) {
     const a = agg.get(t.id) ?? { minutes: 0, start: null, end: null, open: false };
-    const end = t.status === "done" ? a.end : null;
-    if (t.actual_minutes !== a.minutes || !sameTime(t.actual_start, a.start) || !sameTime(t.actual_end, end)) {
-      taskUpdates.push(db.from("mold_tasks").update({ actual_minutes: a.minutes, actual_start: a.start, actual_end: end }).eq("id", t.id));
+    // 외주 공정은 작업일보가 없고 입고 처리 때 시작·종료가 정해진다 — 그 값을 지우지 않는다
+    const keep = t.is_outsourced && a.start === null;
+    const start = keep ? t.actual_start : a.start;
+    const end = t.status === "done" ? (keep ? t.actual_end : a.end) : null;
+    if (t.actual_minutes !== a.minutes || !sameTime(t.actual_start, start) || !sameTime(t.actual_end, end)) {
+      taskUpdates.push(db.from("mold_tasks").update({ actual_minutes: a.minutes, actual_start: start, actual_end: end }).eq("id", t.id));
     }
     const list = byMold.get(t.mold_id) ?? [];
     list.push({

@@ -140,3 +140,8 @@ export interface Partner {
 export type TaskStatus = "waiting" | "in_progress" | "paused" | "done" | "cancelled";
 export const TASK_STATUSES: TaskStatus[] = ["waiting", "in_progress", "paused", "done", "cancelled"];
 export type WorkResult = "done" | "partial" | "defect";
+
+export type PoType = "material" | "standard_part" | "outsourcing";
+export type PoStatus = "draft" | "ordered" | "partial" | "received" | "cancelled";
+export const PO_TYPES: PoType[] = ["material", "standard_part", "outsourcing"];
+export const PO_STATUSES: PoStatus[] = ["draft", "ordered", "partial", "received", "cancelled"];

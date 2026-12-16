@@ -5,3 +5,4 @@ export * from "./worklogs";
 export * from "./equipment";
 export * from "./ingest";
 export * from "./monitor";
+export * from "./procurement";

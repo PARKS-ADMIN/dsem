@@ -10,7 +10,7 @@ import { MoldOverviewForm } from "@/components/molds/overview-form";
 import { PartsEditor } from "@/components/molds/parts-editor";
 import { MoldQuickControls } from "@/components/molds/quick-controls";
 import { DueBadge, MoldStatusBadge, ProgressBar, SignalDot } from "@/components/status";
-import { Alert, Card, PageHeader, cx } from "@/components/ui";
+import { Alert, Card, PageHeader, buttonClass, cx } from "@/components/ui";
 import { cancelMold } from "@/lib/actions/molds";
 import { canEdit, requireMember } from "@/lib/auth";
 import { getDocuments, getMemberOptions, getMold, getMoldCounts, getParts } from "@/lib/data/molds";
@@ -22,6 +22,8 @@ import { refreshStaleMetrics } from "@/lib/metrics";
 import { TasksEditor } from "@/components/molds/tasks-editor";
 import { WorkLogTable } from "@/components/worklogs/work-log-table";
 import { getLogRefs } from "@/lib/data/refs";
+import { listPurchaseOrders } from "@/lib/data/procurement";
+import { PoTable } from "@/components/procurement/po-table";
 import { getWorkLogs } from "@/lib/data/worklogs";
 import { MAX_UPLOAD_BYTES } from "@/lib/env";
 import { kstToday, shortDate } from "@/lib/format";
@@ -37,7 +39,7 @@ const TABS: { key: Tab; milestone?: string; office?: boolean }[] = [
   { key: "parts" },
   { key: "process" },
   { key: "work" },
-  { key: "procurement", milestone: "M4", office: true },
+  { key: "procurement", office: true },
   { key: "changes", milestone: "M4" },
   { key: "cost", milestone: "M4", office: true },
   { key: "docs" },
@@ -59,7 +61,7 @@ export default async function MoldDetailPage({ params, searchParams }: PageProps
   const today = kstToday();
   const open = !["done", "delivered", "cancelled"].includes(mold.status);
 
-  const [counts, members, parts, docs, orders, tasks, processes, equipment, templates, workers, logs, logRefs] = await Promise.all([
+  const [counts, members, parts, docs, orders, tasks, processes, equipment, templates, workers, logs, logRefs, pos] = await Promise.all([
     getMoldCounts(mold.id),
     edit ? getMemberOptions(ctx.company.id) : Promise.resolve([]),
     tab === "parts" || tab === "process" ? getParts(mold.id) : Promise.resolve([]),
@@ -72,6 +74,7 @@ export default async function MoldDetailPage({ params, searchParams }: PageProps
     tab === "process" ? getWorkerOptions(ctx.company.id) : Promise.resolve([]),
     tab === "work" ? getWorkLogs(ctx.company.id, { moldId: mold.id }, ctx.company.work_end.slice(0, 5)) : Promise.resolve([]),
     tab === "work" ? getLogRefs(ctx.company.id) : Promise.resolve(null),
+    tab === "procurement" && office ? listPurchaseOrders(ctx.company.id, { tab: "material", open: false, moldId: mold.id }) : Promise.resolve([]),
   ]);
   const cloneOrders = orders.some((o) => o.id === mold.order_id) || !mold.order
     ? orders
@@ -214,6 +217,21 @@ export default async function MoldDetailPage({ params, searchParams }: PageProps
             defectTypes={logRefs.defectTypes}
             entry={null}
           />
+        )}
+        {tab === "procurement" && (
+          <div className="space-y-3">
+            {edit && (
+              <div className="flex flex-wrap gap-2">
+                <Link href={`/procurement/new?mold=${mold.id}`} className={buttonClass("primary")}>
+                  {t("procurement.moldTabNew")}
+                </Link>
+                <Link href={`/molds/${mold.id}?tab=parts`} className={buttonClass("secondary")}>
+                  {t("molds.tabs.parts")}
+                </Link>
+              </div>
+            )}
+            {pos.length === 0 ? <p className="py-6 text-center text-slate-500">{t("procurement.moldTabEmpty")}</p> : <PoTable rows={pos} today={today} showMold={false} />}
+          </div>
         )}
         {tab === "docs" && <DocumentsPanel moldId={mold.id} docs={docs} editable={edit} maxBytes={MAX_UPLOAD_BYTES} />}
       </Card>

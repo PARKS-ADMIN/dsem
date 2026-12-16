@@ -1,8 +1,9 @@
 "use client";
 import { parsePartRows } from "@mes/core";
 import { ClipboardPaste, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
-import { Alert, Button, cx, inputClass } from "@/components/ui";
+import { Alert, Button, buttonClass, cx, inputClass } from "@/components/ui";
 import { saveParts } from "@/lib/actions/molds";
 import type { PartRow } from "@/lib/data/molds";
 import { t } from "@/lib/i18n";
@@ -42,6 +43,7 @@ export function PartsEditor({ moldId, parts, editable }: { moldId: string; parts
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasteText, setPasteText] = useState("");
   const [state, action, pending] = useActionState<ActionState, FormData>(saveParts, {});
+  const [picked, setPicked] = useState<string[]>([]);
 
   const signature = parts.map((p) => JSON.stringify(p)).join("|");
   const [prevSignature, setPrevSignature] = useState(signature);
@@ -83,9 +85,15 @@ export function PartsEditor({ moldId, parts, editable }: { moldId: string; parts
           <Button type="button" variant="secondary" onClick={() => setPasteOpen((o) => !o)} aria-expanded={pasteOpen}>
             <ClipboardPaste className="h-4 w-4" /> {t("common.excelPaste")}
           </Button>
-          <Button type="button" variant="secondary" disabled title={t("common.comingIn", { m: "M4" })}>
-            {t("molds.parts.orderSoon")}
-          </Button>
+          {picked.length > 0 && !dirty ? (
+            <Link href={`/procurement/new?mold=${moldId}&parts=${picked.join(",")}`} className={buttonClass("primary")}>
+              {t("molds.parts.orderSelected", { n: picked.length })}
+            </Link>
+          ) : (
+            <Button type="button" variant="secondary" disabled title={dirty ? t("molds.parts.saveFirst") : t("molds.parts.selectRow")}>
+              {t("molds.parts.orderSelected", { n: picked.length })}
+            </Button>
+          )}
         </div>
       )}
 
@@ -123,6 +131,7 @@ export function PartsEditor({ moldId, parts, editable }: { moldId: string; parts
         <table className="w-full min-w-[920px] text-[15px]">
           <thead className="bg-slate-50 text-left text-sm text-slate-600">
             <tr>
+              {editable && <th className="w-10 px-2 py-2" aria-label={t("molds.parts.selectRow")} />}
               <th className="w-10 px-2 py-2 text-right font-semibold">#</th>
               <th className="w-36 px-3 py-2 font-semibold">{t("molds.parts.partNo")}</th>
               <th className="px-3 py-2 font-semibold">{t("molds.parts.name")}</th>
@@ -137,13 +146,26 @@ export function PartsEditor({ moldId, parts, editable }: { moldId: string; parts
           <tbody>
             {rows.length === 0 && (
               <tr>
-                <td colSpan={9} className="px-3 py-8 text-center text-slate-500">
+                <td colSpan={10} className="px-3 py-8 text-center text-slate-500">
                   {t("molds.parts.empty")}
                 </td>
               </tr>
             )}
             {rows.map((r, i) => (
               <tr key={r.id ?? `new-${i}`} className="border-t border-slate-100">
+                {editable && (
+                  <td className="px-2 py-1 text-center">
+                    {r.id && (
+                      <input
+                        type="checkbox"
+                        className="h-5 w-5"
+                        aria-label={`${t("molds.parts.selectRow")} ${i + 1}`}
+                        checked={picked.includes(r.id)}
+                        onChange={(e) => setPicked((ps) => (e.target.checked ? [...ps, r.id!] : ps.filter((x) => x !== r.id)))}
+                      />
+                    )}
+                  </td>
+                )}
                 <td className="px-2 py-1 text-right text-sm text-slate-400 num">{i + 1}</td>
                 {text(i, "part_no", t("molds.parts.partNo"))}
                 {text(i, "name", t("molds.parts.name"))}

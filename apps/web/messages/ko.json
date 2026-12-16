@@ -221,7 +221,8 @@
     "noMolds": "아직 등록된 금형이 없습니다. 수주를 등록하면 금형이 함께 만들어집니다.",
     "dueSoon": "3일 내 납기",
     "overdue": "납기 지남",
-    "goShop": "현장 작업 화면 열기"
+    "goShop": "현장 작업 화면 열기",
+    "overduePo": "납기 지난 발주"
   },
   "settings": {
     "title": "설정",
@@ -319,6 +320,18 @@
       "in_progress": "진행",
       "paused": "일시정지",
       "done": "완료",
+      "cancelled": "취소"
+    },
+    "poType": {
+      "material": "자재",
+      "standard_part": "표준품",
+      "outsourcing": "외주가공"
+    },
+    "poStatus": {
+      "draft": "작성",
+      "ordered": "발주완료",
+      "partial": "부분입고",
+      "received": "입고완료",
       "cancelled": "취소"
     }
   },
@@ -487,9 +500,11 @@
       "pasteNone": "읽을 수 있는 줄이 없습니다. 부품명 칸이 비어 있지 않은지 확인하세요.",
       "empty": "부품이 없습니다. [줄 추가] 또는 [엑셀에서 붙여넣기]로 넣으세요.",
       "count": "부품 {n}개",
-      "orderSoon": "선택 부품 발주 만들기 (M4)",
       "saved": "파트리스트를 저장했습니다 ({n}개).",
-      "unsaved": "저장하지 않은 변경이 있습니다."
+      "unsaved": "저장하지 않은 변경이 있습니다.",
+      "orderSelected": "선택 부품 발주 만들기 ({n})",
+      "selectRow": "발주할 부품 선택",
+      "saveFirst": "먼저 저장하세요"
     },
     "docs": {
       "drop": "파일을 여기로 끌어다 놓거나 눌러서 고르세요",
@@ -550,7 +565,9 @@
       "summary": "공정 진행",
       "outsourced": "외주",
       "assignee": "담당",
-      "noAssignee": "(미정)"
+      "noAssignee": "(미정)",
+      "toOutsource": "외주로 전환 ({n})",
+      "selectRow": "외주로 맡길 공정 선택"
     }
   },
   "templates": {
@@ -1048,5 +1065,89 @@
     "paused": "일시정지",
     "equipmentStrip": "설비 상태",
     "equipmentEmpty": "등록된 설비가 없습니다."
+  },
+  "procurement": {
+    "title": "발주·입고",
+    "description": "품명",
+    "tabs": {
+      "material": "자재·표준품",
+      "outsourcing": "외주가공"
+    },
+    "new": "+ 발주 등록",
+    "newTitle": "발주 등록",
+    "newHelp": "품목을 적고 [저장하고 발주 확정]을 누르면 발주서가 만들어집니다. 나중에 확정하려면 [작성 중으로 저장]을 누르세요.",
+    "detailTitle": "발주 상세",
+    "search": "발주번호·거래처·금형번호",
+    "showAll": "입고 끝난 발주·취소도 보기",
+    "emptyOpen": "입고를 기다리는 발주가 없습니다. [+ 발주 등록]으로 시작하세요.",
+    "empty": "조건에 맞는 발주가 없습니다.",
+    "poNo": "발주번호",
+    "type": "유형",
+    "supplier": "거래처",
+    "mold": "금형",
+    "itemCount": "품목 수",
+    "supply": "공급가",
+    "vat": "세액",
+    "total": "합계",
+    "vatIncluded": "부가세 포함",
+    "orderDate": "발주일",
+    "dueDate": "납기",
+    "status": "상태",
+    "memo": "메모",
+    "totalNote": "합계는 취소 발주를 뺀 공급가입니다.",
+    "selectSupplier": "거래처를 고르세요",
+    "noSupplier": "등록된 거래처가 없습니다. 거래처 메뉴에서 먼저 추가하세요.",
+    "noFittingSupplier": "이 유형에 맞게 표시된 거래처가 없어 전체를 보여 줍니다. 거래처 화면에서 '자재공급'·'외주가공'을 체크해 두면 편합니다.",
+    "supplierRequired": "거래처를 고르세요.",
+    "noMold": "(금형 없음 — 공용 자재)",
+    "moldHelp": "금형을 고르면 그 금형 원가에 들어가고, 부품·공정을 연결할 수 있습니다.",
+    "items": "품목",
+    "itemsHelp": "부품을 연결하면 입고 때 파트리스트 상태가 자동으로 바뀝니다.",
+    "itemsHelpOut": "공정을 연결하면 전부 입고될 때 그 공정이 자동으로 '완료'됩니다.",
+    "linkPart": "연결 부품",
+    "linkTask": "연결 공정",
+    "noLink": "(연결 안 함)",
+    "pickMoldFirst": "금형을 먼저 고르세요",
+    "spec": "규격",
+    "qty": "수량",
+    "unitPrice": "단가(원)",
+    "amount": "금액(원)",
+    "itemNameRequired": "품명을 입력하세요.",
+    "qtyRequired": "수량은 0보다 커야 합니다.",
+    "itemsRequired": "품목을 한 줄 이상 입력하세요.",
+    "saveDraft": "작성 중으로 저장",
+    "saveConfirm": "저장하고 발주 확정",
+    "confirm": "발주 확정",
+    "confirmHelp": "발주를 확정하면 고칠 수 없습니다. 바꿔야 하면 발주를 취소하고 새로 만드세요. 확정한 발주 금액은 금형 원가(재료비·외주가공비)에 들어갑니다.",
+    "draftNote": "아직 확정하지 않은 발주입니다. 고친 뒤 [저장하고 발주 확정]을 누르세요.",
+    "done": {
+      "saved": "발주를 저장했습니다(작성 중).",
+      "confirmed": "발주를 확정했습니다. [발주서 인쇄]로 PDF를 만들 수 있습니다.",
+      "cancelled": "발주를 취소했습니다."
+    },
+    "confirmFailed": "발주를 확정하지 못했습니다. 다시 시도해 주세요.",
+    "cancelFailed": "발주를 취소하지 못했습니다. 이미 입고된 품목이 있으면 취소할 수 없습니다.",
+    "cancel": "발주 취소",
+    "cancelConfirm": "{no} 발주를 취소할까요? 취소한 발주는 원가에 들어가지 않습니다.",
+    "receiveTitle": "입고 처리",
+    "receiveHelp": "이번에 들어온 수량을 적습니다. 일부만 들어왔으면 그만큼만 적으면 '부분입고'가 됩니다.",
+    "receivedOn": "입고일",
+    "receiveQty": "이번 입고 수량",
+    "remaining": "남은 수량 {n}",
+    "receive": "입고 처리",
+    "received": "입고 처리했습니다.",
+    "receiveNone": "입고 수량을 한 개 이상 입력하세요.",
+    "receivedQty": "입고",
+    "printPo": "발주서 인쇄(PDF)",
+    "sheetTitle": "발주서",
+    "sheetTo": "받는 곳",
+    "sheetHonor": "귀하",
+    "sheetContact": "담당·연락처",
+    "sheetFrom": "발주처",
+    "sheetBizNo": "사업자번호",
+    "won": "원",
+    "sheetFooter": "위와 같이 발주합니다. 납기 내 납품 부탁드립니다.",
+    "moldTabEmpty": "이 금형으로 만든 발주가 없습니다.",
+    "moldTabNew": "+ 이 금형 발주"
   }
 }

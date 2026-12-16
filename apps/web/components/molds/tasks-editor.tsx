@@ -1,8 +1,9 @@
 "use client";
 import { backSchedule, type WorkCalendar } from "@mes/core";
 import { ArrowDown, ArrowUp, CalendarClock, Plus, Trash2, Wand2 } from "lucide-react";
+import Link from "next/link";
 import { startTransition, useActionState, useState, useTransition, type ReactNode } from "react";
-import { Alert, Button, Select, cx } from "@/components/ui";
+import { Alert, Button, Select, buttonClass, cx } from "@/components/ui";
 import { applyPlan, planFromTemplate, saveTasks, type PlanPreview, type TaskInput } from "@/lib/actions/tasks";
 import type { TaskRow, EquipmentOption } from "@/lib/data/tasks";
 import type { ProcessOption } from "@/lib/data/templates";
@@ -91,6 +92,9 @@ export function TasksEditor(props: {
   }
   const [state, action, pending] = useActionState<ActionState, FormData>(saveTasks, {});
   const [note, setNote] = useState<{ tone: "ok" | "warn" | "bad"; text: string } | null>(null);
+  // [외주로 전환] 할 공정 (저장된 대기 공정만)
+  const [picked, setPicked] = useState<string[]>([]);
+  const canOutsource = (r: Row) => !r.id.startsWith("new-") && r.status === "waiting";
 
   // 템플릿 패널
   const [tplOpen, setTplOpen] = useState(tasks.length === 0 && editable);
@@ -181,6 +185,15 @@ export function TasksEditor(props: {
           <Button type="button" variant="secondary" onClick={reschedule} disabled={rows.length === 0}>
             <CalendarClock className="h-4 w-4" /> {t("molds.tasks.reschedule")}
           </Button>
+          {picked.length > 0 && !dirty ? (
+            <Link href={`/procurement/new?mold=${moldId}&tasks=${picked.join(",")}`} className={buttonClass("primary")}>
+              {t("molds.tasks.toOutsource", { n: picked.length })}
+            </Link>
+          ) : (
+            <Button type="button" variant="secondary" disabled title={dirty ? t("molds.parts.saveFirst") : t("molds.tasks.selectRow")}>
+              {t("molds.tasks.toOutsource", { n: picked.length })}
+            </Button>
+          )}
         </div>
       )}
 
@@ -296,6 +309,7 @@ export function TasksEditor(props: {
             <table className="w-full min-w-[1240px] text-[15px]">
               <thead className="bg-slate-50 text-left text-sm text-slate-600">
                 <tr>
+                  {editable && <th className="w-10 px-2 py-2" aria-label={t("molds.tasks.selectRow")} />}
                   <th className="w-10 px-2 py-2 font-semibold">#</th>
                   <th className="min-w-44 px-1 py-2 font-semibold">{t("templates.process")}</th>
                   <th className="min-w-32 px-1 py-2 font-semibold">{t("molds.tasks.part")}</th>
@@ -316,6 +330,19 @@ export function TasksEditor(props: {
                   const late = OPEN.includes(r.status) && r.planned_end !== "" && r.planned_end < today;
                   return (
                     <tr key={r.id} className={cx("border-t border-slate-100", r.status === "cancelled" && "bg-slate-50 text-slate-400", late && "bg-bad/5")}>
+                      {editable && (
+                        <td className="px-2 py-1 text-center">
+                          {canOutsource(r) && (
+                            <input
+                              type="checkbox"
+                              className="h-5 w-5"
+                              aria-label={`${t("molds.tasks.selectRow")} ${n}`}
+                              checked={picked.includes(r.id)}
+                              onChange={(e) => setPicked((ps) => (e.target.checked ? [...ps, r.id] : ps.filter((x) => x !== r.id)))}
+                            />
+                          )}
+                        </td>
+                      )}
                       <td className="px-2 py-1 text-slate-500 num">{n}</td>
                       <td className="px-1 py-1">
                         <select
@@ -454,7 +481,7 @@ export function TasksEditor(props: {
               </tbody>
               <tfoot className="border-t border-slate-200 bg-slate-50 text-sm">
                 <tr>
-                  <td colSpan={7} className="px-3 py-2 font-semibold">
+                  <td colSpan={editable ? 8 : 7} className="px-3 py-2 font-semibold">
                     {t("molds.tasks.count", { n: live.length })}
                   </td>
                   <td className="px-2 py-2 font-semibold num">{Math.round(plannedH * 10) / 10}</td>

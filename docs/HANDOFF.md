@@ -107,8 +107,17 @@
 - 모니터링 S80 `/monitor`: 조회 `lib/data/monitor.ts`, 칸 색 `packages/core/src/monitor.ts`(D-042). TV 모드는 미룸(D-039).
 - 테스트: `e2e_m3b.py` (모니터링 2.4초 반영, 키 발급·해시 저장, 401·400·422·202·429, 폐기 후 401). core 테스트 78개.
 
-## 6-5. 바로 다음 할 일 (M4 조달·변경·원가)
-- PRD 15장 M4 범위부터 확인하고 시작.
+## 6-5. M4 1부(조달: 발주·입고) 완료 2026-12-22
+- SQL: `supabase/migrations/20261221000001_m4_procurement.sql` (두 번 실행해도 됨) — `purchase_orders`, `purchase_order_items`, 작업자 못 봄(RLS), 감사로그, DB 함수 `save_/confirm_/receive_/cancel_purchase_order`(D-044~D-046), `notify_overdue_purchase_orders`(서버 전용, D-047). 테스트 `supabase/tests/m4_procurement_test.sql`.
+- 계산: `packages/core/src/procurement.ts` (금액·세액·납기 색). core 테스트 83개.
+- 화면: `/procurement`(S52), `/procurement/new`·`/procurement/[id]`(S53), 발주서 `app/(print)/procurement/[id]/print`. 데이터 `lib/data/procurement.ts`, 액션 `lib/actions/procurement.ts`, 부품 `components/procurement/*`.
+- 금형 화면: 조달 탭, 파트리스트 체크 → [선택 부품 발주 만들기], 공정 체크 → [외주로 전환]. 홈에 '납기 지난 발주' 카드.
+- `lib/metrics.ts`: 작업일보 없는 외주 공정의 실적 시작·종료를 지우지 않게 고침.
+- 테스트: `e2e_m4.py`.
+
+## 6-6. 바로 다음 할 일 (M4 2부 변경이력·감사로그)
+- S60 변경이력 목록, S61 변경 등록·상세(설계변경·고객요청·불량·T/O 지적, 청구 대상, 재작업 공정 연결), S62 변경 기록(감사로그) 화면. PRD 7.8, 8.2 change_records, 11장 F6.
+- 그다음 3부: 원가 S70~S72, 임률(F7). 확정한 발주 금액이 재료비·외주가공비가 된다(10장).
 - 나중: 메일 서비스(Resend 등) SMTP 연결 → 메일 템플릿을 token_hash 방식으로 교체. TV 모드(S81)는 현장 TV 계획이 생기면.
 
 ## 7. 제품 오너에게 나중에 받아야 할 것 (PRD 16.2)
