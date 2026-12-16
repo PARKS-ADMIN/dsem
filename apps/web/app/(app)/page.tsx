@@ -84,9 +84,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
               {isAdmin && <Stat label={t("home.memberCount")} value={t("home.people", { n: members.count ?? 0 })} href="/settings/users" />}
             </dl>
           </Card>
-          <div className="lg:col-span-2">
-            <Alert tone="info">{t("home.nextMilestone")}</Alert>
-          </div>
         </div>
       )}
     </>

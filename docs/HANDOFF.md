@@ -161,11 +161,16 @@
 - 내려받기: `app/(app)/settings/export/route.ts` + `lib/zip.ts`.
 - 테스트: `e2e_m7.py`(e2e_m6 다음).
 
-## 6-14. 바로 다음 할 일 (M7 2부)
-- PWA: manifest·아이콘·홈 화면 설치·전체 화면, 서비스 워커는 최소(오프라인 큐는 이미 IndexedDB).
-- 새 버전 배너: 배포 번호를 주기적으로 확인 → "새 버전이 있습니다 [새로고침]". 오프라인 배너 확인.
-- 데모 데이터 `supabase/seed_demo.sql`(PRD 8.6: 수주 5, 금형 12, 작업일보 300, 발주 20, 변경 15) — 운영 DB 에는 넣지 않는다.
-- 그다음 M7 3부: E2E 전체 정리, PRD 11장 완료 기준 체크, 실제 작업자 태블릿 하루 사용 안내.
+## 6-14. M7 2부(설치 앱·새 버전 배너·데모 데이터) 완료 2026-12-29
+- 설치 앱: `app/manifest.ts`, `public/icons/`, `app/apple-icon.png`, `app/icon.svg`, `public/sw.js`, `components/pwa.tsx`, `app/open/route.ts`, `app/offline/page.tsx`. 결정 D-075.
+- 배너: `components/app-banners.tsx`(사무 `app-shell`, 현장 `app/shop/layout.tsx`), `app/api/version/route.ts`, `next.config.ts` 의 `APP_VERSION`. D-076.
+- 낡은 신호등 매일 다시 계산: `lib/notify.ts`. D-077.
+- 데모: `python3 scripts/demo/gen_seed_demo.py` → `supabase/seed_demo.sql`(만들 회사 주인 이메일은 파일 맨 위 `demo_opt`), 지우기 `seed_demo_remove.sql`. D-078.
+- 새 DB 마이그레이션 없음. 테스트 `e2e_m7b.py`(e2e_m7 다음).
+- 함께 고침: 정의 안 된 남색 단계(brand-200·300·400·800)를 `globals.css` 에 추가(버튼 글씨가 안 보이던 곳), 홈의 오래된 "다음 단계(M2)" 안내 삭제.
+
+## 6-15. 바로 다음 할 일 (M7 3부)
+- E2E 전체 정리, PRD 11장 완료 기준 체크, 실제 작업자 태블릿 하루 사용 안내.
 
 ## 7. 제품 오너에게 나중에 받아야 할 것 (PRD 16.2)
 - 실제 공정 목록과 공정별 표준시간(현재 예시 8시간), 설비 목록·시간당 임률

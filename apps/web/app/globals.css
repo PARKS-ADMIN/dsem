@@ -7,9 +7,13 @@
   /* 브랜드: 공장 현장에서도 잘 보이는 진한 남색 */
   --color-brand-50: #eef3fb;
   --color-brand-100: #d7e3f6;
+  --color-brand-200: #b3c9ec;
+  --color-brand-300: #86a8de;
+  --color-brand-400: #5880c8;
   --color-brand-500: #2f5fb3;
   --color-brand-600: #244c93;
   --color-brand-700: #1d3d77;
+  --color-brand-800: #183365;
   --color-brand-900: #142a52;
 
   /* 신호등 (PRD 3장 5번 규칙) */

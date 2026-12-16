@@ -212,7 +212,6 @@
     "equipmentCount": "등록된 설비",
     "workerCount": "현장 작업자",
     "memberCount": "사용자",
-    "nextMilestone": "수주·금형 화면이 열렸습니다. 다음 단계(M2)에서 공정계획·작업일보가 열립니다.",
     "workerHome": "현장 작업 화면에서 작업을 시작하세요.",
     "units": "{n}개",
     "people": "{n}명",
@@ -1949,5 +1948,14 @@
       "revision": "리비전",
       "latestOnly": "최신만"
     }
+  },
+  "pwa": {
+    "name": "DSEM 금형 MES",
+    "offlineTitle": "인터넷 연결이 끊겼습니다",
+    "offlineBody": "와이파이나 데이터 연결을 확인한 뒤 다시 열어 주세요. 현장 화면에서 남긴 작업 기록은 기기에 저장돼 있다가 연결되면 자동으로 전송됩니다.",
+    "retry": "다시 열기",
+    "offlineBanner": "인터넷 연결이 끊겼습니다. 작업 기록은 기기에 저장 후 자동 전송됩니다.",
+    "newVersion": "새 버전이 있습니다",
+    "reload": "새로고침"
   }
 }

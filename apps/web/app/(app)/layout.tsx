@@ -61,6 +61,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         unreadAria: t("notifications.unreadAria", { n: count ?? 0 }),
       }}
       markAllAction={markAllNotificationsRead}
+      bannerLabels={{ offline: t("pwa.offlineBanner"), newVersion: t("pwa.newVersion"), reload: t("pwa.reload") }}
       searchPlaceholder={t("nav.aiSearch")}
       aiExamples={tList(ctx.role === "worker" ? "ai.examplesWorker" : "ai.examplesOffice")}
       logoutLabel={t("common.logout")}

@@ -8,6 +8,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // 정적 파일·이미지·설비 수신 API·현장 단말 API 는 제외 (각자 키로 인증)
-    "/((?!_next/static|_next/image|favicon.ico|api/v1|api/kiosk|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webmanifest)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sw.js|api/v1|api/kiosk|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webmanifest)$).*)",
   ],
 };

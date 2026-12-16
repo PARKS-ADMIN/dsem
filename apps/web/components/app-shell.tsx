@@ -1,5 +1,6 @@
 "use client";
 import { AiSearch } from "@/components/ai/search-panel";
+import { AppBanners } from "@/components/app-banners";
 import {
   Boxes,
   CalendarRange,
@@ -65,6 +66,7 @@ export interface ShellProps {
   bellItems: BellItem[];
   bellLabels: { title: string; empty: string; markAll: string; all: string; unreadAria: string };
   markAllAction: () => Promise<void>;
+  bannerLabels: { offline: string; newVersion: string; reload: string };
   searchPlaceholder: string;
   aiExamples: string[];
   logoutLabel: string;
@@ -192,6 +194,7 @@ export function AppShell(props: ShellProps) {
           </div>
         </header>
 
+        <AppBanners offlineText={props.bannerLabels.offline} newVersionText={props.bannerLabels.newVersion} reloadLabel={props.bannerLabels.reload} />
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-6">{props.children}</main>
       </div>
     </div>

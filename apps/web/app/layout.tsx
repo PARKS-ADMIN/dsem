@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import { PwaRegister } from "@/components/pwa";
+import { t } from "@/lib/i18n";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "DSEM", template: "%s | DSEM" },
-  description: "금형 수주부터 작업일보·원가·경영 리포트까지 한 곳에서",
+  description: t("app.tagline"),
+  applicationName: t("app.name"),
+  appleWebApp: { capable: true, title: t("app.name"), statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
@@ -15,7 +19,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className="h-full">
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        {children}
+        <PwaRegister />
+      </body>
     </html>
   );
 }

@@ -2,6 +2,7 @@ import "server-only";
 import { equipmentAlerts, moldAlerts, openLogAlerts, toKstDate, type Alert, type AlertMold } from "@mes/core";
 import { calendarOf } from "@/lib/calendar";
 import { getEquipmentBoard } from "@/lib/data/equipment";
+import { recalcMolds } from "@/lib/metrics";
 import { t } from "@/lib/i18n";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -18,6 +19,15 @@ export async function refreshNotifications(companyId: string, nowMs = Date.now()
       if (error || !claimed) return 0;
     }
     const today = toKstDate(new Date(nowMs));
+    // 날이 바뀌면 진척률·예상완료·신호등을 다시 계산 (아무도 안 고쳐도 시간이 지나면 지연이 된다, D-077)
+    const { data: stale } = await db
+      .from("molds")
+      .select("id")
+      .eq("company_id", companyId)
+      .not("status", "in", "(done,delivered,cancelled)")
+      .or(`metrics_date.is.null,metrics_date.lt.${today}`)
+      .limit(500);
+    if (stale?.length) await recalcMolds(companyId, stale.map((m) => m.id as string));
     const [{ data: company }, { data: members }, { data: molds }, { data: logs }] = await Promise.all([
       db.from("companies").select("work_start,work_end,lunch_start,lunch_end,work_days").eq("id", companyId).single(),
       db.from("memberships").select("user_id,role").eq("company_id", companyId).eq("status", "active"),
