@@ -52,6 +52,9 @@ export async function listMolds(companyId: string, f: MoldListFilters, today: st
   if (f.status) q = q.eq("status", f.status);
   else if (!f.cancelled) q = q.neq("status", "cancelled");
   if (f.late) q = q.eq("signal", "red");
+  if (f.signal) q = q.eq("signal", f.signal);
+  if (f.dueFrom) q = q.gte("due_date", f.dueFrom);
+  if (f.dueTo) q = q.lte("due_date", f.dueTo);
   if (f.soon) q = q.gte("due_date", today).lte("due_date", addDays(today, 3)).not("status", "in", "(done,delivered,cancelled)");
   const text = cleanQuery(f.q);
   if (text) q = q.or(`mold_no.ilike.*${text}*,name.ilike.*${text}*,op_no.ilike.*${text}*`);

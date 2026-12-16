@@ -1,4 +1,5 @@
 "use client";
+import { AiSearch } from "@/components/ai/search-panel";
 import {
   Bell,
   Boxes,
@@ -11,7 +12,6 @@ import {
   Menu,
   MonitorDot,
   PackageSearch,
-  Search,
   Settings,
   ShoppingCart,
   Tablet,
@@ -63,6 +63,7 @@ export interface ShellProps {
   roleLabel: string;
   unread: number;
   searchPlaceholder: string;
+  aiExamples: string[];
   logoutLabel: string;
   logoutAction: () => Promise<void>;
   children: ReactNode;
@@ -169,19 +170,12 @@ export function AppShell(props: ShellProps) {
             <span className="max-w-48 truncate text-[15px] font-bold">{props.companyName}</span>
           )}
 
-          {/* AI 검색창 자리 (M6) */}
-          <div className="mx-auto hidden w-full max-w-xl lg:block">
-            <div
-              className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-[15px] text-slate-400"
-              title={`${props.soonLabel} (M6)`}
-            >
-              <Search className="h-4 w-4" aria-hidden />
-              <span className="truncate">{props.searchPlaceholder}</span>
-              <span className="ml-auto rounded bg-slate-200 px-1.5 py-0.5 text-[11px] font-semibold text-slate-500">M6</span>
-            </div>
+          {/* S95 AI 검색 (Ctrl+K) */}
+          <div className="ml-auto flex w-full max-w-xl justify-end lg:mx-auto lg:ml-auto">
+            <AiSearch placeholder={props.searchPlaceholder} examples={props.aiExamples} />
           </div>
 
-          <div className="ml-auto flex items-center gap-1 lg:ml-0">
+          <div className="flex items-center gap-1">
             <Link href="/notifications" className="relative rounded-lg p-2.5 hover:bg-slate-100" aria-label={`알림 ${props.unread}개`}>
               <Bell className="h-5 w-5" />
               {props.unread > 0 && (

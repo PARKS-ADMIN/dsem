@@ -140,8 +140,16 @@
 - 화면: `/report`(S90), `/report/print`(A4 가로 2장, 브라우저 'PDF로 저장'), `/report/export`(CSV). 부품 `components/report/*`. 근거 링크 규칙 D-064.
 - 테스트: `e2e_m5b.py`(경영진 보기 전용 포함 — 실행 중 manager 를 잠깐 executive 로 바꿨다 되돌림).
 
-## 6-10. 바로 다음 할 일 (M6 AI 검색)
-- PRD 9장: 읽기 전용 조회 도구만(AI 가 SQL 을 만들지 않음). Anthropic API 키는 Vercel 환경변수에만.
+## 6-10. M6 1부(AI 검색 창·도구) 완료 2026-12-27
+- SQL: `supabase/migrations/20261226000001_m6_ai.sql` (두 번 실행해도 됨) — `ai_queries`(내 질문만 보기·쓰기, 관리자는 회사 전체 보기, 고칠 수 있는 칸은 👍👎 하나). 테스트 `supabase/tests/m6_ai_test.sql`.
+- 계산: `packages/core/src/ai.ts` — 기간 낱말(이번 주 = 월~일), 조건 칩 글자, 이름 찾기·되묻기 후보. core 테스트 128개.
+- 서버: `lib/ai/tools.ts`(읽기 전용 도구 10개, PRD 9.3), `lib/ai/search.ts`(Claude 도구 사용 반복 최대 3번·15초·낱말 검색 대신하기), `app/api/ai/search/route.ts`, `lib/actions/ai.ts`(👍👎·최근 검색). 결정 D-065~D-070.
+- 화면: `components/ai/search-panel.tsx`(상단 검색창·Ctrl+K). 금형 목록에 납기 기간·신호등 조건(D-070).
+- 테스트: `e2e_m6.py` — 가짜 Claude 서버(127.0.0.1:8765)를 띄우므로 웹 서버를 `ANTHROPIC_BASE_URL=http://127.0.0.1:8765 ANTHROPIC_API_KEY=test-key pnpm start` 로 켠다.
+
+## 6-11. 바로 다음 할 일 (M6 2부 진짜 Claude 연결)
+- 대표가 Claude Console 에서 API 키를 만들어 Vercel 환경변수 `ANTHROPIC_API_KEY` 에 넣는다(채팅에 붙여 넣지 않게). 필요하면 `AI_MODEL`.
+- `pnpm test:ai`: PRD 9.4 테스트 질문 20개를 진짜 모델로 돌려 기대 도구·조건과 비교(18개 이상 통과). 평균 5초 확인. 시스템 프롬프트·도구 설명 다듬기.
 - 나중: 메일 서비스(Resend 등) SMTP 연결 → 메일 템플릿을 token_hash 방식으로 교체. TV 모드(S81)는 현장 TV 계획이 생기면. 수주 첨부(고객 발주서).
 
 ## 7. 제품 오너에게 나중에 받아야 할 것 (PRD 16.2)

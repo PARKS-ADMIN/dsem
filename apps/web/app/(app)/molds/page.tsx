@@ -30,7 +30,7 @@ export default async function MoldsPage({ searchParams }: PageProps<"/molds">) {
     office ? getPartners(ctx.company.id, { customersOnly: true }) : Promise.resolve([]),
   ]);
   const edit = canEdit(ctx.role);
-  const filtered = Boolean(f.status || f.customer || f.q || f.late || f.soon || f.cancelled);
+  const filtered = Boolean(f.status || f.customer || f.q || f.late || f.soon || f.cancelled || f.dueFrom || f.dueTo || f.signal);
 
   const base = new URLSearchParams();
   for (const [k, v] of Object.entries(sp)) if (typeof v === "string" && v && k !== "view") base.set(k, v);
@@ -101,6 +101,14 @@ export default async function MoldsPage({ searchParams }: PageProps<"/molds">) {
         <Check name="late" on={f.late} label={t("molds.filterOnlyLate")} />
         <Check name="soon" on={f.soon} label={t("molds.filterDueSoon")} />
         <Check name="cancelled" on={f.cancelled} label={t("molds.includeCancelled")} />
+        {f.dueFrom && <input type="hidden" name="due_from" value={f.dueFrom} />}
+        {f.dueTo && <input type="hidden" name="due_to" value={f.dueTo} />}
+        {f.signal && <input type="hidden" name="signal" value={f.signal} />}
+        {(f.dueFrom || f.dueTo || f.signal) && (
+          <span className="rounded-full bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-700" data-testid="molds-extra-filter">
+            {[f.dueFrom || f.dueTo ? `${t("molds.dueDate")} ${f.dueFrom ?? ""}~${f.dueTo ?? ""}` : null, f.signal ? t(`enums.signal.${f.signal}`) : null].filter(Boolean).join(" · ")}
+          </span>
+        )}
         <button type="submit" className={buttonClass("primary")}>
           {t("common.filter")}
         </button>

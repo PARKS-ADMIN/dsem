@@ -24,6 +24,10 @@ export interface MoldListFilters {
   late?: boolean;
   soon?: boolean;
   cancelled?: boolean;
+  /** 납기 기간 (AI 검색 [화면에서 열기]) */
+  dueFrom?: string;
+  dueTo?: string;
+  signal?: "red" | "yellow" | "green";
   view: "table" | "kanban";
 }
 
@@ -36,6 +40,9 @@ export function readMoldFilters(sp: SP): MoldListFilters {
     late: sp.late === "1",
     soon: sp.soon === "1",
     cancelled: sp.cancelled === "1",
+    dueFrom: dateOk(str(sp.due_from)),
+    dueTo: dateOk(str(sp.due_to)),
+    signal: sp.signal === "red" || sp.signal === "yellow" || sp.signal === "green" ? sp.signal : undefined,
     view: sp.view === "kanban" ? "kanban" : "table",
   };
 }

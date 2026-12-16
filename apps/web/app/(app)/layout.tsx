@@ -2,7 +2,7 @@ import { signOut } from "@/app/(auth)/actions";
 import { AppShell } from "@/components/app-shell";
 import { switchCompany } from "@/lib/actions/settings";
 import { requireMember } from "@/lib/auth";
-import { t } from "@/lib/i18n";
+import { t, tList } from "@/lib/i18n";
 import { navFor } from "@/lib/nav";
 import { createClient } from "@/lib/supabase/server";
 
@@ -35,6 +35,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       roleLabel={t(`roles.${ctx.role}`)}
       unread={count ?? 0}
       searchPlaceholder={t("nav.aiSearch")}
+      aiExamples={tList(ctx.role === "worker" ? "ai.examplesWorker" : "ai.examplesOffice")}
       logoutLabel={t("common.logout")}
       logoutAction={signOut}
     >
