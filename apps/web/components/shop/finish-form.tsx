@@ -234,7 +234,7 @@ export function FinishForm({
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="mt-3 inline-flex items-center gap-1 text-[15px] font-semibold text-brand-700"
+            className="mt-3 inline-flex min-h-16 items-center gap-2 rounded-xl border border-slate-300 px-5 text-lg font-semibold text-brand-700"
           >
             <Clock className="h-4 w-4" aria-hidden />{" "}
             {t("shop.finish.editTime")}
@@ -319,7 +319,7 @@ export function FinishForm({
                 aria-pressed={defect === d.id}
                 onClick={() => setDefect(d.id)}
                 className={cx(
-                  "min-h-14 rounded-xl border-2 text-lg font-semibold",
+                  "min-h-16 rounded-xl border-2 text-lg font-semibold",
                   defect === d.id
                     ? "border-bad bg-red-50 text-bad"
                     : "border-slate-200 bg-white",
@@ -352,9 +352,9 @@ export function FinishForm({
               }}
               inputMode="decimal"
               aria-label={t("shop.finish.inspection")}
-              className="min-h-12 w-40 rounded-xl border border-slate-300 px-3 text-lg"
+              className="min-h-16 w-40 rounded-xl border border-slate-300 px-3 text-lg"
             />
-            <Button type="button" variant="secondary" onClick={addValue}>
+            <Button type="button" variant="secondary" size="xl" onClick={addValue}>
               <Plus className="h-4 w-4" aria-hidden /> {t("common.add")}
             </Button>
           </div>
@@ -411,7 +411,7 @@ export function FinishForm({
           <Button
             type="button"
             variant="secondary"
-            size="lg"
+            size="xl"
             disabled={photos.length >= MAX_PHOTOS || uploading > 0}
             onClick={() => fileRef.current?.click()}
           >
@@ -456,13 +456,13 @@ export function FinishForm({
       <div className="grid grid-cols-2 gap-3">
         <Link
           href="/shop"
-          className={cx(buttonClass("secondary", "lg"), "min-h-16 text-xl")}
+          className={cx(buttonClass("secondary", "xl"), "min-h-16 text-xl")}
         >
           {t("common.cancel")}
         </Link>
         <Button
           type="button"
-          size="lg"
+          size="xl"
           onClick={save}
           disabled={pending || uploading > 0}
           className="min-h-16 text-xl"

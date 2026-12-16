@@ -50,7 +50,7 @@ export function DowntimeDialog({ refs, onClose }: { refs: ShopRefs; onClose: () 
         {done ? (
           <div className="space-y-4">
             <Alert tone="ok">{done}</Alert>
-            <Button type="button" size="lg" className="w-full" onClick={onClose}>
+            <Button type="button" size="xl" className="w-full" onClick={onClose}>
               {t("common.close")}
             </Button>
           </div>
@@ -76,7 +76,7 @@ export function DowntimeDialog({ refs, onClose }: { refs: ShopRefs; onClose: () 
             {openEvent ? (
               <>
                 <Alert tone="warn">{t("shop.downtime.openNow", { reason: openEvent.reasonName, time: timeOf(openEvent.startedAt) })}</Alert>
-                <Button type="button" size="lg" className="min-h-16 w-full text-xl" disabled={pending} onClick={() => finish(openEvent.id)}>
+                <Button type="button" size="xl" className="min-h-16 w-full text-xl" disabled={pending} onClick={() => finish(openEvent.id)}>
                   {t("shop.downtime.end")}
                 </Button>
               </>
@@ -91,7 +91,7 @@ export function DowntimeDialog({ refs, onClose }: { refs: ShopRefs; onClose: () 
                         type="button"
                         aria-pressed={reasonId === r.id}
                         onClick={() => setReasonId(r.id)}
-                        className={cx("min-h-14 rounded-xl border-2 text-lg font-semibold", reasonId === r.id ? "border-brand-600 bg-brand-50" : "border-slate-200")}
+                        className={cx("min-h-16 rounded-xl border-2 text-lg font-semibold", reasonId === r.id ? "border-brand-600 bg-brand-50" : "border-slate-200")}
                       >
                         {r.name}
                       </button>
@@ -102,7 +102,7 @@ export function DowntimeDialog({ refs, onClose }: { refs: ShopRefs; onClose: () 
                   <span className="mb-1 block font-semibold">{t("shop.finish.memo")}</span>
                   <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="w-full rounded-xl border border-slate-300 p-3 text-lg" />
                 </label>
-                <Button type="button" size="lg" className="min-h-16 w-full text-xl" disabled={pending || !equipId || !reasonId} onClick={begin}>
+                <Button type="button" size="xl" className="min-h-16 w-full text-xl" disabled={pending || !equipId || !reasonId} onClick={begin}>
                   {t("shop.downtime.start")}
                 </Button>
               </>

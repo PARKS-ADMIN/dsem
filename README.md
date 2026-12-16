@@ -97,5 +97,7 @@ bash scripts/local-stack/up.sh          # Postgres + Auth + PostgREST + 메일 �
 cd apps/web && pnpm build && pnpm start &
 python3 scripts/local-stack/e2e_m0.py   # 가입 → 인증메일 → 회사 만들기 → 마법사 → 초대·승인 → 비밀번호 재설정
 bash scripts/local-stack/reset.sh       # 다시 돌리기 전 데이터 비우기
+bash scripts/local-stack/e2e_all.sh     # 16개 전부 한 번에 (빌드 → 서버 → 비우기 → e2e_m0 … e2e_m7c)
 ```
-스크린샷은 `/tmp/mes-stack/shots/`에 남는다.
+스크린샷은 `/tmp/mes-stack/shots/`에 남는다. PRD 11장 완료 기준별로 어떤 테스트가 확인하는지는 [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md).
+작업자 하루 시범 안내: [`docs/현장_태블릿_하루_사용_안내.md`](docs/현장_태블릿_하루_사용_안내.md).

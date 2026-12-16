@@ -173,7 +173,7 @@ export function ShopHome({
         <Button
           type="button"
           variant="secondary"
-          size="lg"
+          size="xl"
           onClick={() => setDowntime(true)}
         >
           <Wrench className="h-5 w-5" aria-hidden /> {t("shop.downtime.button")}
@@ -347,7 +347,7 @@ function OpenCard({
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Button
           type="button"
-          size="lg"
+          size="xl"
           variant="secondary"
           onClick={toggle}
           disabled={pending}
@@ -369,7 +369,7 @@ function OpenCard({
               onFinishOffline();
             }
           }}
-          className={cx(buttonClass("primary", "lg"), "min-h-16 text-xl")}
+          className={cx(buttonClass("primary", "xl"), "min-h-16 text-xl")}
         >
           <Square className="h-6 w-6" aria-hidden /> {t("shop.finishWork")}
         </Link>
@@ -415,7 +415,7 @@ function TaskCard({ task, onStart }: { task: ShopTask; onStart: () => void }) {
       </div>
       <Button
         type="button"
-        size="lg"
+        size="xl"
         onClick={onStart}
         className="min-h-16 min-w-28 text-xl"
       >
@@ -542,7 +542,7 @@ function StartDialog({
             <div className="mt-5 grid grid-cols-2 gap-3">
               <Button
                 type="button"
-                size="lg"
+                size="xl"
                 onClick={go}
                 disabled={pending}
                 className="min-h-16 text-xl"
@@ -551,7 +551,7 @@ function StartDialog({
               </Button>
               <Button
                 type="button"
-                size="lg"
+                size="xl"
                 variant="secondary"
                 onClick={() => setChoosing(true)}
                 disabled={pending}
@@ -615,7 +615,7 @@ function FindOther({
       <Button
         type="button"
         variant="secondary"
-        size="lg"
+        size="xl"
         onClick={() => setOpened(true)}
         className="w-full"
       >
@@ -640,7 +640,7 @@ function FindOther({
           placeholder={t("shop.moldNoSearch")}
           className="min-h-14 flex-1 rounded-xl border border-slate-300 px-4 text-xl"
         />
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button type="submit" size="xl" disabled={pending}>
           {t("common.search")}
         </Button>
       </form>
@@ -656,7 +656,7 @@ function FindOther({
               type="button"
               onClick={() => pick(m)}
               className={cx(
-                "min-h-12 rounded-xl border-2 px-4 text-left",
+                "min-h-16 rounded-xl border-2 px-4 text-left",
                 mold?.id === m.id
                   ? "border-brand-600 bg-brand-50"
                   : "border-slate-200",
@@ -745,7 +745,7 @@ function PendingCard({
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Button
           type="button"
-          size="lg"
+          size="xl"
           variant="secondary"
           className="min-h-16 text-xl"
           onClick={() =>
@@ -761,7 +761,7 @@ function PendingCard({
         </Button>
         <Button
           type="button"
-          size="lg"
+          size="xl"
           className="min-h-16 text-xl"
           onClick={onFinish}
         >
@@ -851,7 +851,7 @@ function QuickFinishDialog({
                 aria-pressed={defect === d.id}
                 onClick={() => setDefect(d.id)}
                 className={cx(
-                  "min-h-12 rounded-xl border-2 font-semibold",
+                  "min-h-16 rounded-xl border-2 font-semibold",
                   defect === d.id
                     ? "border-bad bg-red-50 text-bad"
                     : "border-slate-200",
@@ -879,10 +879,10 @@ function QuickFinishDialog({
           </div>
         )}
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <Button type="button" size="lg" variant="secondary" onClick={onClose}>
+          <Button type="button" size="xl" variant="secondary" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button type="button" size="lg" onClick={save} disabled={pending}>
+          <Button type="button" size="xl" onClick={save} disabled={pending}>
             {t("common.save")}
           </Button>
         </div>

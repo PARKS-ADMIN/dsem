@@ -14,10 +14,11 @@ const buttonStyles: Record<ButtonVariant, string> = {
   danger: "bg-white text-bad border border-red-200 hover:bg-red-50",
 };
 
-export function buttonClass(variant: ButtonVariant = "primary", size: "md" | "lg" = "md") {
+/** xl = 현장 화면용(장갑 낀 손, 높이 64px 이상, PRD 11장 F2) */
+export function buttonClass(variant: ButtonVariant = "primary", size: "md" | "lg" | "xl" = "md") {
   return cx(
     "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors disabled:cursor-not-allowed",
-    size === "lg" ? "min-h-14 px-6 text-lg" : "min-h-11 px-4 text-[15px]",
+    size === "xl" ? "min-h-16 px-6 text-xl" : size === "lg" ? "min-h-14 px-6 text-lg" : "min-h-11 px-4 text-[15px]",
     buttonStyles[variant],
   );
 }
@@ -27,7 +28,7 @@ export function Button({
   size = "md",
   className,
   ...props
-}: ComponentProps<"button"> & { variant?: ButtonVariant; size?: "md" | "lg" }) {
+}: ComponentProps<"button"> & { variant?: ButtonVariant; size?: "md" | "lg" | "xl" }) {
   return <button {...props} className={cx(buttonClass(variant, size), className)} />;
 }
 

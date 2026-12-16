@@ -31,11 +31,11 @@ export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
           <Alert tone="warn">{t("shop.unlinked")}</Alert>
           <div className="flex flex-wrap gap-3">
             {state.role === "admin" && (
-              <Link href="/settings/kiosk" className={buttonClass("primary", "lg")}>
+              <Link href="/settings/kiosk" className={buttonClass("primary", "xl")}>
                 {t("kiosk.registerHere")}
               </Link>
             )}
-            <Link href={state.role === "worker" ? "/molds" : "/"} className={buttonClass("secondary", "lg")}>
+            <Link href={state.role === "worker" ? "/molds" : "/"} className={buttonClass("secondary", "xl")}>
               {t("shop.office")}
             </Link>
           </div>
